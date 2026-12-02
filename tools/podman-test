@@ -579,7 +579,21 @@ build_project_inputs() {
     '
   else
     run_build_container bash -euo pipefail -c '
-      ./gradlew :android:app:assembleDebug :android:app:assembleDebugAndroidTest
+      gradle_tasks=(:android:app:assembleDebug :android:app:assembleDebugAndroidTest)
+      gradle_log=$(mktemp)
+      trap "rm -f -- \"\$gradle_log\"" EXIT
+      gradle_status=0
+      ./gradlew "${gradle_tasks[@]}" 2>&1 | tee "$gradle_log" || gradle_status=$?
+      if ((gradle_status != 0)); then
+        compose_marker=org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin
+        if ! grep -Fq "could not resolve plugin artifact" "$gradle_log" ||
+           ! grep -Fq "$compose_marker:" "$gradle_log"; then
+          exit "$gradle_status"
+        fi
+        echo "Retrying Android APK assembly after Kotlin Compose plugin resolution failed." >&2
+        sleep 5
+        ./gradlew --refresh-dependencies --info --stacktrace "${gradle_tasks[@]}"
+      fi
       npm ci --prefix watchapp
       (cd watchapp && pebble clean && pebble build && npm run verify:pbw)
     '
