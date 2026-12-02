@@ -1,4 +1,6 @@
+from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 from script_test_support import (
     ROOT,
@@ -21,6 +23,64 @@ class AcceptanceOrchestrationTest(unittest.TestCase):
         source = PODMAN_TEST.read_text(encoding="utf-8")
         build = source.split("build_acceptance_all() {", 1)[1].split("\n}", 1)[0]
         self.assertIn("build_project_inputs false", build)
+
+    def test_acceptance_apk_build_retries_only_the_compose_plugin_resolution_failure(self):
+        source = PODMAN_TEST.read_text(encoding="utf-8")
+        build = source.split("build_project_inputs() {", 1)[1].split("\n}\n", 1)[0]
+        script = r"""
+cd "$1"
+export TMPDIR="$1" FIRST_FAILURE="$2" RETRY_FAILURE="$3"
+npm() { echo npm; }
+pebble() { :; }
+sleep() { :; }
+export -f npm pebble sleep
+ensure_cache_volumes() { :; }
+run_build_container() { "$@"; }
+build_project_inputs() {
+""" + build + r"""
+}
+build_project_inputs false false
+"""
+        fake_gradle = """#!/usr/bin/env bash
+echo "gradle:$*"
+if [[ "$*" == *--refresh-dependencies* ]]; then
+    exit "$RETRY_FAILURE"
+fi
+case "$FIRST_FAILURE" in
+    compose)
+        echo "could not resolve plugin artifact 'org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:2.4.21'" >&2
+        exit 1
+        ;;
+    other) echo "unrelated build failure" >&2; exit 7 ;;
+esac
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            (workspace / "watchapp").mkdir()
+            gradle = workspace / "gradlew"
+            gradle.write_text(fake_gradle, encoding="utf-8")
+            gradle.chmod(0o755)
+            for failure, retry_status, expected, attempts in (
+                ("none", 0, 0, 1),
+                ("compose", 0, 0, 2),
+                ("compose", 1, 1, 2),
+                ("other", 0, 7, 1),
+            ):
+                with self.subTest(failure=failure, retry_status=retry_status):
+                    result = subprocess.run(
+                        ["bash", "-euo", "pipefail", "-c", script, "test",
+                         directory, failure, str(retry_status)],
+                        capture_output=True, text=True, timeout=10,
+                    )
+                    self.assertEqual(result.returncode, expected, result.stderr)
+                    self.assertEqual(result.stdout.count("gradle:"), attempts, result.stdout)
+                    self.assertEqual("npm" in result.stdout, expected == 0, result.stdout)
+                    if attempts == 2:
+                        self.assertIn(
+                            "gradle:--refresh-dependencies --info --stacktrace "
+                            ":android:app:assembleDebug :android:app:assembleDebugAndroidTest",
+                            result.stdout,
+                        )
 
     def test_acceptance_relaunches_locus_after_each_cold_boot(self):
         podman_test = PODMAN_TEST.read_text(encoding="utf-8")
