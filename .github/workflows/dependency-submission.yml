@@ -1,0 +1,60 @@
+name: Gradle dependency submission
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gradle-dependency-submission-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  submit-gradle:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Validate Gradle project with targeted retry
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$(mktemp)"
+          trap 'rm -f "$log"' EXIT
+          status=0
+          ./gradlew --no-daemon --console=plain \
+            -Dorg.gradle.jvmargs=-Xmx4g help >"$log" 2>&1 || status=$?
+          cat "$log"
+          if [[ "$status" -eq 0 ]]; then
+            exit 0
+          fi
+          if ! grep -Fq "could not resolve plugin artifact 'org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:" "$log"; then
+            exit "$status"
+          fi
+          echo "::warning::Compose plugin resolution failed; retrying once."
+          sleep 15
+          ./gradlew --no-daemon --console=plain \
+            -Dorg.gradle.jvmargs=-Xmx4g \
+            --refresh-dependencies --info --stacktrace help
+      - name: Generate and submit dependency graph
+        uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+          dependency-graph: generate-and-submit
+          dependency-graph-continue-on-failure: false
+          additional-arguments: >-
+            --no-configuration-cache
+            -Dorg.gradle.jvmargs=-Xmx4g
