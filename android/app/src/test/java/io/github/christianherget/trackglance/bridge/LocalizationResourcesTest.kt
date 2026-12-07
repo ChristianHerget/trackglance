@@ -47,5 +47,5 @@ class LocalizationResourcesTest {
     }
 
     private fun resourceNames(xml: String) =
-        Regex("<string name=\"([^\"]+)\"").findAll(xml).map { it.groupValues[1] }.toSet()
+        Regex("""<string name="([^"]+)"""").findAll(xml).map { it.groupValues[1] }.toSet()
 }
