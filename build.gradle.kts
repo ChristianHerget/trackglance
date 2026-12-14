@@ -26,7 +26,7 @@ plugins {
     id("com.diffplug.spotless") version "8.12.0"
     id("dev.detekt") version "2.0.0-alpha.8" apply false
     id("org.cyclonedx.bom") version "3.6.1" apply false
-    id("org.spdx.sbom") version "0.12.0" apply false
+    id("org.spdx.sbom") version "0.13.0" apply false
 }
 
 spotless {
