@@ -60,6 +60,18 @@ jobs:
           additional-arguments: >-
             --no-configuration-cache
             -Dorg.gradle.jvmargs=-Xmx4g
+      - name: Verify the snapshot belongs to this commit and contains dependencies
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          for report in dependency-graph-reports/*.json; do
+            jq -e --arg sha "$EXPECTED_SHA" --arg ref "$GITHUB_REF" '
+              .sha == $sha and .ref == $ref and
+              any(.manifests[]; (.resolved | length) > 0)
+            ' "$report" > /dev/null
+          done
 
   submit-gradle:
     needs: generate-gradle
@@ -67,6 +79,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: write
     steps:
       - name: Submit the dependency graph from this run
@@ -75,3 +88,6 @@ jobs:
           cache-provider: basic
           dependency-graph: download-and-submit
           dependency-graph-continue-on-failure: false
+      - name: Fail if the action found no snapshot to submit
+        shell: bash
+        run: compgen -G 'dependency-graph-reports/*.json' > /dev/null
