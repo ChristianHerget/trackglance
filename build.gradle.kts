@@ -5,7 +5,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath(platform("com.fasterxml.jackson:jackson-bom:2.23.0"))
+        classpath(platform("com.fasterxml.jackson:jackson-bom:2.23.1"))
         classpath("com.google.guava:guava:33.8.0-jre")
         classpath("org.jsoup:jsoup:1.24.1")
         classpath("org.bouncycastle:bcprov-jdk18on:1.87")
@@ -22,7 +22,7 @@ buildscript {
 
 plugins {
     id("com.android.application") version "9.5.3" apply false
-    id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false
     id("com.diffplug.spotless") version "8.12.0"
     id("dev.detekt") version "2.0.0-alpha.8" apply false
     id("org.cyclonedx.bom") version "3.6.1" apply false
