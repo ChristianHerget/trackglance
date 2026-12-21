@@ -143,7 +143,7 @@ configurations.configureEach {
             name.startsWith("lint") ||
             name.startsWith("unified-test-platform")
     ) {
-        dependencies.add(project.dependencies.platform("com.fasterxml.jackson:jackson-bom:2.23.0"))
+        dependencies.add(project.dependencies.platform("com.fasterxml.jackson:jackson-bom:2.23.1"))
         dependencyConstraints.add(
             project.dependencies.constraints.create("com.google.guava:guava:33.8.0-jre")
         )
