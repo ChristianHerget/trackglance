@@ -5,7 +5,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath(platform("com.fasterxml.jackson:jackson-bom:2.23.0"))
+        classpath(platform("com.fasterxml.jackson:jackson-bom:2.23.1"))
         classpath("com.google.guava:guava:33.8.0-jre")
         classpath("org.jsoup:jsoup:1.24.1")
         classpath("org.bouncycastle:bcprov-jdk18on:1.87")
