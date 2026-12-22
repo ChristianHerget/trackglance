@@ -26,6 +26,9 @@ class DocumentationDependenciesTest(unittest.TestCase):
 set -euo pipefail
 printf 'python %s\\n' "$*" >> "$CALLS"
 case "$1" in
+  --version)
+    echo 'Python 3.13.5'
+    ;;
   -)
     sha256sum "$2" | cut -d' ' -f1
     ;;
@@ -33,14 +36,8 @@ case "$1" in
     test -f "$READY"
     ;;
   -m)
-    if [[ "$2" == venv ]]; then
-      mkdir -p "$3/bin"
-      cp "$0" "$3/bin/python"
-    elif [[ "$2" == sphinx ]]; then
-      test -f "$READY"
-    else
-      exit 91
-    fi
+    [[ "$2" == sphinx ]]
+    test -f "$READY"
     ;;
 esac
 ''')
@@ -49,6 +46,17 @@ esac
         installer.write_text('''#!/bin/bash
 set -euo pipefail
 printf 'uv %s\\n' "$*" >> "$CALLS"
+if [[ "$*" == 'python find --system 3.13' ]]; then
+  printf '%s\\n' "$DOCS_TEST_PYTHON"
+  exit 0
+fi
+if [[ "$1" == venv ]]; then
+  venv_dir="${@: -1}"
+  mkdir -p "$venv_dir/bin"
+  rm -f "$venv_dir/.requirements.sha256" "$READY"
+  cp "$3" "$venv_dir/bin/python"
+  exit 0
+fi
 if (( INSTALL_STATUS != 0 )); then
   exit "$INSTALL_STATUS"
 fi
@@ -58,6 +66,7 @@ touch "$READY"
 
     def existing_environment(self, stamp, modules_present=True):
         (self.venv / "bin").mkdir(parents=True)
+        (self.venv / "pyvenv.cfg").touch()
         shutil.copy2(self.python, self.venv / "bin/python")
         (self.venv / ".requirements.sha256").write_text(stamp + "\n")
         if modules_present:
@@ -69,7 +78,8 @@ touch "$READY"
             env={
                 **os.environ,
                 "PATH": str(self.bin) + os.pathsep + os.environ["PATH"],
-                "PYTHON": str(self.python),
+                "PYTHON": "",
+                "DOCS_TEST_PYTHON": str(self.python),
                 "DOCS_VENV_DIR": str(self.venv),
                 "DOCS_BUILD_DIR": str(self.directory / "output"),
                 "CALLS": str(self.calls),
@@ -92,14 +102,27 @@ touch "$READY"
     def test_fresh_environment_installs_pins_into_its_own_python(self):
         result = self.build()
         self.assertEqual(result.returncode, 0, result.stderr)
+        calls = self.calls.read_text()
+        self.assertIn("uv python find --system 3.13", calls)
+        self.assertIn(f"uv venv --python {self.python} {self.venv}", calls)
         self.assert_installed()
 
     def test_matching_healthy_environment_reuses_dependencies(self):
         self.existing_environment(self.digest)
         result = self.build(install_status=47)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertNotIn("uv ", self.calls.read_text())
+        self.assertNotIn("uv venv ", self.calls.read_text())
+        self.assertNotIn("uv pip ", self.calls.read_text())
         self.assertIn("python -m sphinx -W --keep-going", self.calls.read_text())
+
+    def test_existing_environment_with_older_python_is_rebuilt(self):
+        self.existing_environment(self.digest)
+        old_python = self.venv / "bin/python"
+        old_python.write_text(old_python.read_text().replace("Python 3.13.5", "Python 3.11.2"))
+        result = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"uv venv --python {self.python} --clear {self.venv}", self.calls.read_text())
+        self.assert_installed()
 
     def test_changed_requirements_reinstall_dependencies(self):
         self.existing_environment("old")
