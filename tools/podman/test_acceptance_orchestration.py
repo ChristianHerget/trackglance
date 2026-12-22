@@ -19,6 +19,37 @@ RELEASE_METADATA = ROOT / "tools" / "podman" / "release-metadata.sh"
 
 
 class AcceptanceOrchestrationTest(unittest.TestCase):
+    def test_hosted_acceptance_can_use_a_workspace_gradle_home(self):
+        source = PODMAN_TEST.read_text(encoding="utf-8")
+        arguments = source.split("build_container_args() {", 1)[1].split("\n}", 1)[0]
+        script = r"""
+PROJECT_DIR=$1
+ACCEPTANCE_GRADLE_HOME=$2
+ACCEPTANCE_ENGINE=docker
+CI_PUBLISHED_TOOLS=false
+GRADLE_CACHE=gradle-volume
+NPM_CACHE=npm-volume
+acceptance_security_args() { :; }
+build_container_args() {
+""" + arguments + r"""
+}
+build_container_args
+"""
+        for gradle_home in ("", "build/acceptance-gradle"):
+            with self.subTest(gradle_home=gradle_home):
+                result = subprocess.run(
+                    ["bash", "-euo", "pipefail", "-c", script, "test",
+                     str(ROOT), gradle_home],
+                    capture_output=True, text=True, timeout=10, check=True,
+                )
+                args = result.stdout.splitlines()
+                self.assertIn(f"{ROOT}:/workspace", args)
+                self.assertIn("gradle-volume:/root/.gradle", args)
+                self.assertEqual(
+                    [arg for arg in args if arg.startswith("GRADLE_USER_HOME=")],
+                    [f"GRADLE_USER_HOME=/workspace/{gradle_home}"] if gradle_home else [],
+                )
+
     def test_headless_acceptance_build_does_not_repeat_the_static_suite(self):
         source = PODMAN_TEST.read_text(encoding="utf-8")
         build = source.split("build_acceptance_all() {", 1)[1].split("\n}", 1)[0]

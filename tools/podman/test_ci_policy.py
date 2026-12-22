@@ -208,6 +208,25 @@ class ContinuousIntegrationWorkflowTest(unittest.TestCase):
 
 
 class AcceptanceComponentsPolicyTest(unittest.TestCase):
+    def test_watch_jobs_restore_only_the_android_gradle_dependency_cache(self):
+        source = (ROOT / ".github/workflows/acceptance.yml").read_text()
+        android, watch = source.split("  acceptance-watch:\n", 1)
+        watch = watch.split("  acceptance-hosted:\n", 1)[0]
+        self.assertIn("inputs.acceptance_provisioning != 'compare'", source)
+        self.assertIn("gradle-cache-key: ${{ steps.gradle-cache-key.outputs.value }}", android)
+        build = android.index("Run selected acceptance component")
+        self.assertLess(android.index("id: gradle-cache-key"), build)
+        self.assertLess(build, android.index("actions/cache/save@"))
+        self.assertNotIn("actions/cache/save@", watch)
+        restore = watch.split("actions/cache/restore@", 1)[1].split("\n      - ", 1)[0]
+        self.assertIn("key: ${{ needs.acceptance-android.outputs.gradle-cache-key }}", restore)
+        self.assertLess(watch.index("actions/cache/restore@"), watch.index("Prepare source watch session"))
+        paths = re.findall(r"(?m)^\s+(\$\{\{ env\.ACCEPTANCE_GRADLE_HOME \}\}/\S+)$", source)
+        self.assertEqual(paths, [
+            "${{ env.ACCEPTANCE_GRADLE_HOME }}/caches/modules-2",
+            "${{ env.ACCEPTANCE_GRADLE_HOME }}/wrapper/dists",
+        ] * 3)
+
     def test_full_acceptance_requires_android_and_both_watch_platforms(self):
         source = (ROOT / ".github/workflows/acceptance.yml").read_text()
         self.assertIn("needs: [acceptance-android]", source)

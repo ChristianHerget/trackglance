@@ -17,6 +17,9 @@ on:
 permissions:
   contents: read
 
+env:
+  ACCEPTANCE_GRADLE_HOME: ${{ inputs.acceptance_provisioning != 'compare' && 'build/acceptance-gradle' || '' }}
+
 concurrency:
   group: acceptance-${{ github.ref }}
   cancel-in-progress: false
@@ -26,6 +29,8 @@ jobs:
     name: Android instrumentation
     runs-on: ubuntu-24.04
     timeout-minutes: 240
+    outputs:
+      gradle-cache-key: ${{ steps.gradle-cache-key.outputs.value }}
     env:
       ACCEPTANCE_COMPONENT: android
       ACCEPTANCE_CONTAINER_ENGINE: docker
@@ -35,6 +40,22 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Capture Gradle cache key before building
+        if: env.ACCEPTANCE_GRADLE_HOME != ''
+        id: gradle-cache-key
+        env:
+          DEPENDENCY_KEY: ${{ hashFiles('**/*.gradle', '**/*.gradle.kts', '**/gradle.properties', '**/gradle/*.toml', '**/*.lockfile', 'gradle/verification-metadata.xml', 'gradle/wrapper/gradle-wrapper.*', 'tools/ci-images.env', 'tools/podman/versions.env', 'tools/podman/Containerfile.build') }}
+        run: printf 'value=acceptance-gradle-v1-%s-%s-%s-%s\n' "$RUNNER_OS" "$RUNNER_ARCH" "$ACCEPTANCE_PROVISIONING" "$DEPENDENCY_KEY" >> "$GITHUB_OUTPUT"
+      - name: Restore Gradle dependencies
+        if: steps.gradle-cache-key.outputs.value != ''
+        id: gradle-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        with:
+          path: |
+            ${{ env.ACCEPTANCE_GRADLE_HOME }}/caches/modules-2
+            ${{ env.ACCEPTANCE_GRADLE_HOME }}/wrapper/dists
+          key: ${{ steps.gradle-cache-key.outputs.value }}
       - name: Configure ephemeral fixture location
         run: echo "LOCUS_APKS_DIR=$RUNNER_TEMP/locus-apks" >> "$GITHUB_ENV"
       - name: Report fresh hosted-runner resources
@@ -86,6 +107,24 @@ jobs:
               ;;
             *) echo "Unknown provisioning path: $ACCEPTANCE_PROVISIONING" >&2; exit 2 ;;
           esac
+      - name: Prepare Gradle dependencies for caching
+        if: steps.gradle-cache-key.outputs.value != '' && steps.gradle-cache.outputs.cache-hit != 'true'
+        id: prepare-gradle-cache
+        continue-on-error: true
+        run: |
+          paths=("$ACCEPTANCE_GRADLE_HOME/caches/modules-2" "$ACCEPTANCE_GRADLE_HOME/wrapper/dists")
+          sudo chown -hR -- "$(id -u):$(id -g)" "${paths[@]}"
+          find "${paths[@]}" -type f \( -name '*.lock' -o -name '*.lck' -o -name gc.properties \) -delete
+          du -sh -- "${paths[@]}"
+      - name: Save Gradle dependencies for the watch jobs
+        if: steps.prepare-gradle-cache.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        with:
+          path: |
+            ${{ env.ACCEPTANCE_GRADLE_HOME }}/caches/modules-2
+            ${{ env.ACCEPTANCE_GRADLE_HOME }}/wrapper/dists
+          key: ${{ steps.gradle-cache-key.outputs.value }}
       - name: Print bounded failure diagnostics
         if: failure()
         run: tools/check-diagnostics
@@ -126,6 +165,15 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Restore Gradle dependencies from the Android job
+        if: needs.acceptance-android.outputs.gradle-cache-key != ''
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        with:
+          path: |
+            ${{ env.ACCEPTANCE_GRADLE_HOME }}/caches/modules-2
+            ${{ env.ACCEPTANCE_GRADLE_HOME }}/wrapper/dists
+          key: ${{ needs.acceptance-android.outputs.gradle-cache-key }}
       - name: Configure ephemeral fixture location
         run: echo "LOCUS_APKS_DIR=$RUNNER_TEMP/locus-apks" >> "$GITHUB_ENV"
       - name: Report fresh hosted-runner resources
