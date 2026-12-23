@@ -45,7 +45,11 @@ jobs:
         id: gradle-cache-key
         env:
           DEPENDENCY_KEY: ${{ hashFiles('**/*.gradle', '**/*.gradle.kts', '**/gradle.properties', '**/gradle/*.toml', '**/*.lockfile', 'gradle/verification-metadata.xml', 'gradle/wrapper/gradle-wrapper.*', 'tools/ci-images.env', 'tools/podman/versions.env', 'tools/podman/Containerfile.build') }}
-        run: printf 'value=acceptance-gradle-v1-%s-%s-%s-%s\n' "$RUNNER_OS" "$RUNNER_ARCH" "$ACCEPTANCE_PROVISIONING" "$DEPENDENCY_KEY" >> "$GITHUB_OUTPUT"
+          # Match the Android cache key in ci.yml so GitHub can restore the existing cache from main.
+          SYNTHETIC_DEPENDENCY_KEY: ${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', '**/package-lock.json', 'tools/ci-images.env') }}
+        run: |
+          printf 'value=acceptance-gradle-v1-%s-%s-%s-%s\n' "$RUNNER_OS" "$RUNNER_ARCH" "$ACCEPTANCE_PROVISIONING" "$DEPENDENCY_KEY" >> "$GITHUB_OUTPUT"
+          printf 'synthetic-android=synthetic-%s-android-%s\n' "$RUNNER_OS" "$SYNTHETIC_DEPENDENCY_KEY" >> "$GITHUB_OUTPUT"
       - name: Restore Gradle dependencies
         if: steps.gradle-cache-key.outputs.value != ''
         id: gradle-cache
@@ -56,6 +60,27 @@ jobs:
             ${{ env.ACCEPTANCE_GRADLE_HOME }}/caches/modules-2
             ${{ env.ACCEPTANCE_GRADLE_HOME }}/wrapper/dists
           key: ${{ steps.gradle-cache-key.outputs.value }}
+      - name: Restore the synthetic Android cache on an acceptance cache miss
+        if: steps.gradle-cache-key.outputs.value != '' && steps.gradle-cache.outputs.cache-hit != 'true'
+        id: synthetic-android-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        with:
+          path: build/dev-container-cache
+          key: ${{ steps.gradle-cache-key.outputs.synthetic-android }}
+      - name: Seed acceptance Gradle dependencies
+        if: steps.synthetic-android-cache.outputs.cache-hit == 'true'
+        continue-on-error: true
+        run: |
+          for entry in caches/modules-2 wrapper/dists; do
+            source_dir="build/dev-container-cache/gradle/$entry"
+            destination="$ACCEPTANCE_GRADLE_HOME/$entry"
+            [[ -d "$source_dir" ]] || continue
+            mkdir -p "$destination"
+            cp -a -- "$source_dir/." "$destination/"
+            find "$destination" -type f \( -name '*.lock' -o -name '*.lck' -o -name gc.properties \) -delete
+            printf 'Seeded Gradle %s from the synthetic Android cache\n' "$entry"
+          done
       - name: Configure ephemeral fixture location
         run: echo "LOCUS_APKS_DIR=$RUNNER_TEMP/locus-apks" >> "$GITHUB_ENV"
       - name: Report fresh hosted-runner resources

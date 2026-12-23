@@ -208,6 +208,22 @@ class ContinuousIntegrationWorkflowTest(unittest.TestCase):
 
 
 class AcceptanceComponentsPolicyTest(unittest.TestCase):
+    def test_android_seeds_a_cold_acceptance_cache_from_the_matching_synthetic_cache(self):
+        source = (ROOT / ".github/workflows/acceptance.yml").read_text()
+        android, watch = source.split("  acceptance-watch:\n", 1)
+        regular_ci = CI_WORKFLOW.read_text()
+        regular_hash = regular_ci.split("DEPENDENCY_KEY: ", 1)[1].splitlines()[0]
+        self.assertIn(f"SYNTHETIC_DEPENDENCY_KEY: {regular_hash}", android)
+        self.assertIn("synthetic-android=synthetic-%s-android-%s", android)
+        fallback = android.split("- name: Restore the synthetic Android cache", 1)[1].split("\n      - ", 1)[0]
+        self.assertIn("steps.gradle-cache-key.outputs.value != ''", fallback)
+        self.assertIn("steps.gradle-cache.outputs.cache-hit != 'true'", fallback)
+        self.assertIn("path: build/dev-container-cache", fallback)
+        self.assertIn("key: ${{ steps.gradle-cache-key.outputs.synthetic-android }}", fallback)
+        self.assertLess(android.index("Restore Gradle dependencies"), android.index("Seed acceptance Gradle dependencies"))
+        self.assertLess(android.index("Seed acceptance Gradle dependencies"), android.index("Run selected acceptance component"))
+        self.assertNotIn("synthetic-android-cache", watch)
+
     def test_watch_jobs_restore_only_the_android_gradle_dependency_cache(self):
         source = (ROOT / ".github/workflows/acceptance.yml").read_text()
         android, watch = source.split("  acceptance-watch:\n", 1)

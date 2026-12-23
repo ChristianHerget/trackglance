@@ -217,8 +217,10 @@ It validates the real Locus API and Pebble App WebView integration that syntheti
 
 For `source` and `published` runs, the Android job saves Gradle's downloaded dependencies and
 wrapper distributions for Emery and Gabbro to restore. The cache key includes the provisioning
-mode, Gradle inputs, and toolchain pins. Cache misses use the normal Gradle downloads. The
-`compare` mode uses fresh Gradle caches for both provisioning paths.
+mode, Gradle inputs, and toolchain pins. On a miss, the Android job tries the matching synthetic
+Android CI cache and copies only Gradle dependencies and wrapper distributions. Gradle can
+download any missing dependencies. The `compare` mode uses fresh Gradle caches for both
+provisioning paths.
 
 A release requires successful synthetic main CI and full acceptance for its exact commit. A manual
 or weekly acceptance result for that commit can qualify it; otherwise the release workflow dispatches
