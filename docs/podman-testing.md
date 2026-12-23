@@ -215,6 +215,13 @@ tagging. It retains published/source/compare provisioning, downloads the pinned 
 into `$RUNNER_TEMP`, creates fresh golden state, and runs Android plus Emery/Gabbro acceptance.
 It validates the real Locus API and Pebble App WebView integration that synthetic checks cannot prove.
 
+For `source` and `published` runs, the Android job saves Gradle's downloaded dependencies and
+wrapper distributions for Emery and Gabbro to restore. The cache key includes the provisioning
+mode, Gradle inputs, and toolchain pins. On a miss, the Android job tries the matching synthetic
+Android CI cache and copies only Gradle dependencies and wrapper distributions. Gradle can
+download any missing dependencies. The `compare` mode uses fresh Gradle caches for both
+provisioning paths.
+
 A release requires successful synthetic main CI and full acceptance for its exact commit. A manual
 or weekly acceptance result for that commit can qualify it; otherwise the release workflow dispatches
 acceptance on main before entering signing. Failed, cancelled, partial, skipped, or superseded

@@ -277,7 +277,10 @@ build_container_args() {
     --volume "$GRADLE_CACHE:/root/.gradle" \
     --volume "$NPM_CACHE:/root/.npm" \
     --workdir /workspace
-  if [[ "$ACCEPTANCE_ENGINE" == docker && "${CI_PUBLISHED_TOOLS:-false}" == true ]]; then
+  if [[ -n "${ACCEPTANCE_GRADLE_HOME:-}" ]]; then
+    # Keep hosted Gradle dependencies in the workspace across acceptance cleanup.
+    printf '%s\n' --env "GRADLE_USER_HOME=/workspace/$ACCEPTANCE_GRADLE_HOME"
+  elif [[ "$ACCEPTANCE_ENGINE" == docker && "${CI_PUBLISHED_TOOLS:-false}" == true ]]; then
     mkdir -p "$PROJECT_DIR/build/dev-container-cache/gradle" "$PROJECT_DIR/build/dev-container-cache/npm"
     printf '%s\n' --env GRADLE_USER_HOME=/workspace/build/dev-container-cache/gradle \
       --env npm_config_cache=/workspace/build/dev-container-cache/npm

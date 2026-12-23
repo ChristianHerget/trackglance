@@ -1,6 +1,7 @@
 from pathlib import Path
 import subprocess
 import tempfile
+import textwrap
 import unittest
 from script_test_support import (
     ROOT,
@@ -19,6 +20,75 @@ RELEASE_METADATA = ROOT / "tools" / "podman" / "release-metadata.sh"
 
 
 class AcceptanceOrchestrationTest(unittest.TestCase):
+    def test_acceptance_seed_transfers_only_gradle_downloads(self):
+        workflow = (ROOT / ".github/workflows/acceptance.yml").read_text()
+        step = workflow.split("- name: Seed acceptance Gradle dependencies\n", 1)[1]
+        script = textwrap.dedent(step.split("        run: |\n", 1)[1].split("\n      - ", 1)[0])
+        files = {
+            "gradle/caches/modules-2/files-2.1/compose.pom": "plugin marker",
+            "gradle/caches/modules-2/metadata-2.107/metadata.bin": "Gradle metadata",
+            "gradle/caches/modules-2/modules-2.lock": "lock",
+            "gradle/caches/modules-2/gc.properties": "cleanup state",
+            "gradle/wrapper/dists/gradle-9.9.4/bin/gradle": "Gradle executable",
+            "gradle/wrapper/dists/gradle-9.9.4/gradle-bin.zip.lck": "lock",
+            "gradle/caches/build-cache-1/output": "build output",
+            "npm/_cacache/file": "npm cache",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            for name, content in files.items():
+                path = workspace / "build/dev-container-cache" / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content)
+                if path.name == "gradle":
+                    path.chmod(0o755)
+            result = subprocess.run(
+                ["bash", "-euo", "pipefail", "-c", 'ACCEPTANCE_GRADLE_HOME=$1\n' + script,
+                 "test", "build/acceptance-gradle"],
+                cwd=workspace, capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            cache = workspace / "build/acceptance-gradle"
+            cached = {path.relative_to(cache).as_posix(): path.read_text()
+                      for path in cache.rglob("*") if path.is_file()}
+            self.assertEqual(cached, {
+                "caches/modules-2/files-2.1/compose.pom": "plugin marker",
+                "caches/modules-2/metadata-2.107/metadata.bin": "Gradle metadata",
+                "wrapper/dists/gradle-9.9.4/bin/gradle": "Gradle executable",
+            })
+            self.assertEqual((cache / "wrapper/dists/gradle-9.9.4/bin/gradle").stat().st_mode & 0o777, 0o755)
+
+    def test_hosted_acceptance_can_use_a_workspace_gradle_home(self):
+        source = PODMAN_TEST.read_text(encoding="utf-8")
+        arguments = source.split("build_container_args() {", 1)[1].split("\n}", 1)[0]
+        script = r"""
+PROJECT_DIR=$1
+ACCEPTANCE_GRADLE_HOME=$2
+ACCEPTANCE_ENGINE=docker
+CI_PUBLISHED_TOOLS=false
+GRADLE_CACHE=gradle-volume
+NPM_CACHE=npm-volume
+acceptance_security_args() { :; }
+build_container_args() {
+""" + arguments + r"""
+}
+build_container_args
+"""
+        for gradle_home in ("", "build/acceptance-gradle"):
+            with self.subTest(gradle_home=gradle_home):
+                result = subprocess.run(
+                    ["bash", "-euo", "pipefail", "-c", script, "test",
+                     str(ROOT), gradle_home],
+                    capture_output=True, text=True, timeout=10, check=True,
+                )
+                args = result.stdout.splitlines()
+                self.assertIn(f"{ROOT}:/workspace", args)
+                self.assertIn("gradle-volume:/root/.gradle", args)
+                self.assertEqual(
+                    [arg for arg in args if arg.startswith("GRADLE_USER_HOME=")],
+                    [f"GRADLE_USER_HOME=/workspace/{gradle_home}"] if gradle_home else [],
+                )
+
     def test_headless_acceptance_build_does_not_repeat_the_static_suite(self):
         source = PODMAN_TEST.read_text(encoding="utf-8")
         build = source.split("build_acceptance_all() {", 1)[1].split("\n}", 1)[0]
