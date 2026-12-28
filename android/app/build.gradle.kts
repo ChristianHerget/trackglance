@@ -82,8 +82,8 @@ configurations.named("detekt") {
     resolutionStrategy {
         force(
             "com.google.guava:guava:33.8.0-jre",
-            "io.opentelemetry:opentelemetry-api:1.67.0",
-            "io.opentelemetry:opentelemetry-context:1.67.0",
+            "io.opentelemetry:opentelemetry-api:1.69.1",
+            "io.opentelemetry:opentelemetry-context:1.69.1",
         )
         dependencySubstitution {
             substitute(module("org.lz4:lz4-java")).using(module("at.yawk.lz4:lz4-java:1.11.4"))
