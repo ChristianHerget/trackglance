@@ -3,7 +3,7 @@
   "private": true,
   "devDependencies": {
     "@vitejs/plugin-react": "5.2.0",
-    "google-protobuf": "3.21.4",
+    "google-protobuf": "4.0.3",
     "loglevel": "1.9.2",
     "prop-types": "15.8.1",
     "react": "18.3.1",

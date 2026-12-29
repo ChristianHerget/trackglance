@@ -43,8 +43,8 @@ RUN rm /opt/aemu/js/example/package-lock.json && \
     npm ci --ignore-scripts --prefix /opt/aemu/js
 
 # Verify the generator archive before extracting the binary.
-ARG PROTOC_GEN_JS_VERSION=3.21.4
-ARG PROTOC_GEN_JS_SHA256=c57ba4130471c642462fcf98c844a3c933f6c4708b9fddc859900fd2a2e72a45
+ARG PROTOC_GEN_JS_VERSION=4.0.3
+ARG PROTOC_GEN_JS_SHA256=30abc1d57c3cc7105950e56e1b37b41033f6ed989b79efc59b90186c0a835c30
 RUN curl --fail --location --retry 4 \
       "https://github.com/protocolbuffers/protobuf-javascript/releases/download/v${PROTOC_GEN_JS_VERSION}/protobuf-javascript-${PROTOC_GEN_JS_VERSION}-linux-x86_64.tar.gz" \
       --output /tmp/protoc-gen-js.tar.gz && \
