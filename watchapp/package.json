@@ -36,6 +36,7 @@
     "shortName": "TrackGlance",
     "uuid": "51c8d7cf-4cb2-4ef8-98c9-641706feb250",
     "sdkVersion": "3",
+    "manifestVersion": 1,
     "enableMultiJS": true,
     "targetPlatforms": [
       "emery",

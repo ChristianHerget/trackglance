@@ -1,8 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-source tools/podman/versions.env
-
 mkdir -p "$HOME"
 ./gradlew :android:app:assembleRelease :android:app:cyclonedxDirectBom :android:app:spdxSbomForRelease
 release_apk=android/app/build/outputs/apk/release/trackglance-bridge-release.apk
@@ -37,6 +35,9 @@ test "$actual" = "$expected"
 npm ci --prefix watchapp
 (cd watchapp && pebble clean && pebble build && npm run verify:pbw)
 test -s watchapp/build/watchapp.pbw
+# Record the SDK that built this PBW, including during a published image rollout.
+sdk_manifest="${XDG_DATA_HOME:-/opt/pebble-data}/pebble-sdk/SDKs/current/sdk-core/manifest.json"
+pebble_sdk_version=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["version"])' < "$sdk_manifest")
 
 bash docs/build_html.sh
 test -s docs/sphinx/_build/html/index.html
@@ -61,7 +62,7 @@ tools/release-sbom watch \
   --artifact watchapp/build/watchapp.pbw \
   --timestamp "$source_timestamp" \
   --package watchapp/package.json \
-  --pebble-sdk-version "$PEBBLE_SDK_VERSION" \
+  --pebble-sdk-version "$pebble_sdk_version" \
   --output "$watch_cdx"
 tools/release-sbom android-spdx \
   --version "$version" \
@@ -74,7 +75,7 @@ tools/release-sbom watch-spdx \
   --artifact watchapp/build/watchapp.pbw \
   --timestamp "$source_timestamp" \
   --package watchapp/package.json \
-  --pebble-sdk-version "$PEBBLE_SDK_VERSION" \
+  --pebble-sdk-version "$pebble_sdk_version" \
   --output "$watch_spdx"
 
 for stem in trackglance-bridge trackglance-watch; do

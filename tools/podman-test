@@ -1044,7 +1044,7 @@ start_manual_watch() {
   mapfile -t network < <(active_network_args)
   acceptance_engine run --detach "${network[@]}" --name "${ACTIVE_POD}-watch" \
     "${security[@]}" \
-    --env "PEBBLE_PLATFORM=$platform" --env "PEBBLE_SDK_VERSION=$PEBBLE_SDK_VERSION" \
+    --env "PEBBLE_PLATFORM=$platform" \
     --volume "$PROJECT_DIR:/workspace" \
     --volume "$ACTIVE_WATCH_VOLUME:/pebble-state" \
     --volume "$ACTIVE_RUNTIME_VOLUME:/run/trackglance" \
@@ -1360,7 +1360,7 @@ start_e2e_platform() {
   mapfile -t network < <(active_network_args)
   acceptance_engine run --detach "${network[@]}" --name "${ACTIVE_POD}-watch" \
     "${security[@]}" \
-    --env "PEBBLE_PLATFORM=$platform" --env "PEBBLE_SDK_VERSION=$PEBBLE_SDK_VERSION" \
+    --env "PEBBLE_PLATFORM=$platform" \
     --volume "$PROJECT_DIR:/workspace" \
     --volume "$ACTIVE_WATCH_VOLUME:/pebble-state" \
     --volume "$ACTIVE_RUNTIME_VOLUME:/run/trackglance" \

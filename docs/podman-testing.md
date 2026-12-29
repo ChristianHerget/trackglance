@@ -53,7 +53,7 @@ and all test runs publish no ports.
 | API 34 Google APIs x86_64 image | revision 14, `x86_64-34_r14.zip`, SHA-256 `783a40134baf4f3012d4464fbe1571b1612a0dbd2e7a44d14bd8328923443833` |
 | Android Emulator | 37.1.11, `emulator-linux_x64-15917651.zip`, SHA-256 `95771e0ae431897b2a4bd2d97fa095f29a8b0624a7b216baf529f9306161c266` |
 | Pebble App source | `coredevices/mobileapp` commit `38fd4c6892599d6a02b4b3ca0b3fd518a51d6170` |
-| Pebble Tool / SDK | 5.0.40 / 4.33.1 |
+| Pebble Tool / SDK | 5.5.1 / 4.44 |
 | uv bootstrap | 0.12.4, SHA-256 `c8c60f47e6f88d18dbf6f33d7279fb1fbf7ae76631768152cf5578c3d65729b4` |
 | Public Locus fixture | 4.36.1 (1221), SHA-256 `3e766cbc8775be33e7686c4151a2ea61d45eb456891e2148d925a10d782e6bd3` |
 
@@ -185,6 +185,14 @@ DEV_CONTAINER_ENGINE=podman ./tools/podman-test synthetic android
 
 Hosted jobs set `CI_PUBLISHED_TOOLS=true` to verify and pull the digest-pinned Kotlin/CI toolchain
 rather than rebuild SDKs. Local synthetic checks default to the existing development image.
+After a Pebble SDK update, run `./tools/podman-test build-static` before local tests.
+QEMU uses the SDK activated in the image that built the PBW. This keeps the emulator and the
+compiler together while hosted jobs still use the previous verified image.
+
+SDK 4.44 defaults to [manifest version 2](https://developer.repebble.com/sdk/changelogs/4.44/).
+TrackGlance specifies version 1 to preserve existing health and companion app permissions.
+The Pebble compatibility level (`sdkVersion`) stays at 3.
+
 The protected publisher builds the Kotlin/CI toolchain without the full Android NDK/CMake used
 for compiling the Pebble App fixture. It retains the pinned C analyzer, formatter, and headers.
 Synthetic Android builds cache compilation outputs, but execute JVM and instrumentation tests
