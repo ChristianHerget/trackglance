@@ -42,7 +42,7 @@ cosign_args=(
 if command -v cosign >/dev/null; then
   timeout 180 cosign "${cosign_args[@]}" >/dev/null || failed_check 'Cosign signature'
 else
-  cosign_image=ghcr.io/sigstore/cosign/cosign@sha256:6ca1127dc1e9ff19f3f2bfa214936813a86fbbf52919652eda49d393c888ad3c
+  cosign_image=ghcr.io/sigstore/cosign/cosign@sha256:14c59b6bf8c81a92558aef3628978860e0ca4997797cff8d1bb363d61266134d
   if [[ -n "${DEV_CONTAINER_ENGINE:-}" ]]; then
     engine=$DEV_CONTAINER_ENGINE
   elif command -v docker >/dev/null; then
