@@ -22,7 +22,6 @@ on:
       - tools/podman/android-emulator-entrypoint.sh
       - tools/podman/build-coreapp.sh
       - tools/podman/coreapp-x86_64.patch
-      - tools/podman/patches/android-emulator-dest-path.patch
       - tools/podman/versions.env
   workflow_dispatch:
 
