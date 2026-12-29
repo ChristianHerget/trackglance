@@ -31,10 +31,11 @@ RUN sed -i \
       -e 's|http://localhost:8080|http://127.0.0.1:8080|' \
       /opt/aemu/js/example/vite.config.js && \
     npm ci --prefix /opt/aemu/js && \
+    controller_dir=/opt/aemu-root/hardware/google/aemu/protos/services/emulator-controller && \
     PATH=/opt/aemu/js/node_modules/.bin:$PATH protoc \
-      -I/usr/include -I/opt/aemu/js/src/proto -I/opt/aemu/js/proto \
+      -I/usr/include -I"$controller_dir" \
       --js_out=import_style=commonjs,binary:/opt/aemu/js/src/proto \
-      /opt/aemu/js/proto/emulator_controller.proto && \
+      "$controller_dir/emulator_controller.proto" && \
     cd /opt/aemu/js && \
     python3 eslint_prefix.py src/proto/emulator_controller_pb.js && \
     npm ci --prefix /opt/aemu/js/example

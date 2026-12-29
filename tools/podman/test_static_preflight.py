@@ -48,12 +48,20 @@ class StaticPreflightTest(unittest.TestCase):
                 self.assertIn('git -C /opt/aemu checkout --detach "${ANDROID_EMULATOR_SCRIPTS_COMMIT}"', source)
                 self.assertIn('test "$(git -C /opt/aemu rev-parse HEAD)" = "${ANDROID_EMULATOR_SCRIPTS_COMMIT}"', source)
 
-    def test_webrtc_image_generates_the_javascript_protocol_module(self):
+    def test_webrtc_browser_and_gateway_use_the_same_pinned_controller_protocol(self):
         containerfile = WEB_CONTAINERFILE.read_text(encoding="utf-8")
+        versions = VERSIONS.read_text(encoding="utf-8")
+        self.assertRegex(versions, r"(?m)^AEMU_PROTOS_COMMIT=[0-9a-f]{40}$")
+        self.assertIn('checkout --detach "${AEMU_PROTOS_COMMIT}"', containerfile)
+        self.assertIn("BAZEL_ROOT=/opt/aemu-root", containerfile)
+        self.assertIn("controller_dir=/opt/aemu-root/hardware/google/aemu/protos/services/emulator-controller", containerfile)
+        self.assertIn('"$controller_dir/emulator_controller.proto"', containerfile)
         self.assertIn("protobuf-compiler", containerfile)
         self.assertIn("libprotobuf-dev", containerfile)
         self.assertIn("--js_out=import_style=commonjs,binary:/opt/aemu/js/src/proto", containerfile)
-        self.assertIn("emulator_controller.proto", containerfile)
+
+    def test_webrtc_proxy_targets_the_local_gateway(self):
+        containerfile = WEB_CONTAINERFILE.read_text(encoding="utf-8")
         self.assertIn("ws://127.0.0.1:8080", containerfile)
         self.assertIn("http://127.0.0.1:8080", containerfile)
 
