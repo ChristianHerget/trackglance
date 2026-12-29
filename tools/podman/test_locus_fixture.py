@@ -2,6 +2,7 @@ import hashlib
 import http.server
 import io
 import runpy
+import ssl
 import subprocess
 import tempfile
 import threading
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DOWNLOADER = ROOT / "tools" / "download-locus-apk"
 VALIDATOR = ROOT / "tools" / "podman" / "validate-locus-apks.py"
 APK_BYTES = b"PK\x03\x04" + b"fixture payload"
+CERTIFICATE = b"fixture certificate"
 INTERRUPTED_APK_BYTES = b"PK\x03\x04" + b"fixture payload" * 1000
 
 
@@ -242,7 +244,7 @@ class DriveDownloadTest(unittest.TestCase):
 
 
 class PinnedMetadataTest(unittest.TestCase):
-    def validate_metadata(self, field=None, value=None, package="menion.android.locus"):
+    def validate_metadata(self, field=None, value=None, package="menion.android.locus", signer="Signer #1"):
         with tempfile.TemporaryDirectory() as directory:
             temporary = Path(directory)
             apk_dir = temporary / "apks"
@@ -258,7 +260,10 @@ class PinnedMetadataTest(unittest.TestCase):
             )
             apksigner = temporary / "apksigner"
             apksigner.write_text(
-                "#!/bin/sh\necho 'Signer #1 certificate SHA-256 digest: abcd'\n",
+                "#!/bin/sh\n"
+                "test \"$1\" = verify && test \"$2\" = --print-certs-pem || exit 1\n"
+                f"echo '{signer} certificate SHA-256 digest: {hashlib.sha256(CERTIFICATE).hexdigest()}'\n"
+                f"cat <<'EOF'\n{ssl.DER_cert_to_PEM_cert(CERTIFICATE)}EOF\n",
                 encoding="utf-8",
             )
             aapt.chmod(0o755)
@@ -273,7 +278,7 @@ class PinnedMetadataTest(unittest.TestCase):
                         "LOCUS_APK_VERSION_NAME=4.35.0",
                         "LOCUS_APK_VERSION_CODE=1215",
                         "LOCUS_APK_ABI=x86_64",
-                        "LOCUS_APK_CERT_SHA256=abcd",
+                        f"LOCUS_APK_CERT_SHA256={hashlib.sha256(CERTIFICATE).hexdigest()}",
                         "LOCUS_APK_MIN_SDK=24",
                         "LOCUS_APK_TARGET_SDK=35",
                     )
@@ -304,8 +309,10 @@ class PinnedMetadataTest(unittest.TestCase):
             return result
 
     def test_validator_accepts_matching_metadata(self):
-        result = self.validate_metadata()
-        self.assertEqual(result.returncode, 0, result.stderr)
+        for signer in ("Signer #1", "V2 Signer:", "V3.0 Signer:"):
+            with self.subTest(signer=signer):
+                result = self.validate_metadata(signer=signer)
+                self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_validator_rejects_the_wrong_package(self):
         result = self.validate_metadata(package="wrong.package")

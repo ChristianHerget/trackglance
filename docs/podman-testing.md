@@ -2,9 +2,9 @@
 
 For focused test selection and completion checks, see [Focused testing](testing.md).
 
-The repository includes a Docker and rootless Podman workflow for x86_64 Linux hosts with KVM. It runs
-all automated Android tests on Android 14, API 34. API 34 is the acceptance runtime, while the
-bridge remains installable on Android 7.0 (API 24); Platform 36 remains the compile and target SDK.
+The Docker and rootless Podman workflows run Android tests on Android 14 (API 34) using x86_64
+Linux hosts with KVM. The bridge supports Android 7.0 (API 24) and newer. It compiles against
+SDK 37.1 and targets API 36. The build image also includes SDK 37.2 for compatibility testing.
 
 Three public, immutable CI images contain only the reproducible Android/Pebble toolchains, the API
 34 emulator, and the Pebble App APK built from its pinned public source. Locally, the Locus APK
@@ -44,17 +44,20 @@ and all test runs publish no ports.
 
 | Input | Pin |
 | --- | --- |
-| Build image | `debian:12-slim@sha256:abd67ffcfa541b485a3dff59865ab629aa048a6c613e639d36e7456b0b229241` |
-| Android command-line tools | `13114758`, SHA-256 `7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee` |
-| Android SDK packages | Platform Tools 37.0.1; API 32 revision 1; API 36 revision 2; API 37.0 revision 2; API 37.1 revision 1; Build Tools 36.0.0; NDK 28.2.13676358; CMake 3.22.1 |
-| Android Platform Tools archive | `platform-tools_r37.0.1-linux.zip`, SHA-256 `d230f13842f60f782a8645f9c813f8f845bf36089ea7289f28c48f17979313f1` |
+| Build image | `debian:12-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c` |
+| Android command-line tools | 24.0 (build `17093898`), SHA-256 `c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3` |
+| Android CLI | 1.1.17205650, SHA-256 `b212fd14721f4d8eb384da72901230546bc67277a211eb1f41ef32f964896981` |
+| Android SDK packages | Platform Tools 37.0.3, API 32 revision 1, API 36 revision 2, API 37.0 revision 2, API 37.1 revision 1, API 37.2 revision 2 |
+| Android Build Tools | 37.0.0 (command line) and 36.0.0 (AGP default) |
+| Android native tools | NDK 30.0.16248370 and CMake 4.4.5 |
+| Android Platform Tools archive | `platform-tools_r37.0.3-linux.zip`, SHA-256 `214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1` |
 | Android emulator container scripts | `0aa7b0dc0556a8fa1827bf5c8a2f2a04e5301fb6` |
 | Android emulator WebRTC protocol definitions | AEMU `emu-main-dev` commit `18a5baebf7301b3158e0cead8179a76c334d52af` |
 | API 34 Google APIs x86_64 image | revision 14, `x86_64-34_r14.zip`, SHA-256 `783a40134baf4f3012d4464fbe1571b1612a0dbd2e7a44d14bd8328923443833` |
 | Android Emulator | 37.3.10, `emulator-linux_x64-16970787.zip`, SHA-256 `a4405349d8a9c52136ab7861e5331dc40e85574bd91cb8889a298a2ff4c52e26` |
 | Pebble App source | `coredevices/mobileapp` commit `38fd4c6892599d6a02b4b3ca0b3fd518a51d6170` |
 | Pebble Tool / SDK | 5.5.1 / 4.44 |
-| uv bootstrap | 0.12.4, SHA-256 `c8c60f47e6f88d18dbf6f33d7279fb1fbf7ae76631768152cf5578c3d65729b4` |
+| uv bootstrap | 0.14.0, SHA-256 `5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9` |
 | Public Locus fixture | 4.36.1 (1221), SHA-256 `3e766cbc8775be33e7686c4151a2ea61d45eb456891e2148d925a10d782e6bd3` |
 
 `tools/locus-test-apk.properties` is the fixture source of truth. Besides its user-managed public
@@ -64,8 +67,9 @@ atomically, and retries temporary HTTP or connection failures up to three times 
 It immediately rejects other HTTP errors, HTML, non-APK bytes, and checksum mismatches. Bootstrap
 then validates the Android metadata and signature inside the pinned build image.
 
-Android SDK packages are installed by Google's
-[`sdkmanager`](https://developer.android.com/tools/sdkmanager), after accepting the SDK licenses.
+The build replaces the command-line tools' automatic downloader with the pinned
+[Android CLI](https://developer.android.com/tools/agents/android-cli). It runs
+`android --no-metrics sdk install` to install the selected SDK packages.
 The build verifies every installed package revision and fails closed if a rolling SDK package has
 changed rather than silently producing a different image.
 The generator and WebRTC images verify the pinned commit of Google's
@@ -80,7 +84,8 @@ Locus Map from the validated fixture directory. Emulator metrics are disabled.
 The Pebble App build copies its committed dummy Firebase configuration and applies the reviewed
 `tools/podman/coreapp-x86_64.patch`. That patch adds the app's x86_64 ABI and makes the Cactus native
 capability probe return unsupported on non-ARM CPUs, keeping local Cactus features disabled on the
-emulator.
+emulator. The build helper passes the pinned NDK and CMake versions to Gradle and disables
+automatic SDK downloads. Rebuild the development image when either pin changes.
 
 ## Build and provision
 
@@ -97,6 +102,13 @@ Google generator uses the selected engine's Docker-compatible socket; Podman's t
 user-scoped service is removed immediately afterward. It also builds the x86_64 Pebble App,
 bridge APK, and PBW. Build-time network access is expected. Named Gradle, npm, and download caches
 are reused on later invocations.
+
+Interactive bootstrap and the manual dashboard share the Node.js version from
+`tools/podman/versions.env` and the npm lockfile in `tools/podman/manual-dashboard/`.
+Run `./tools/podman-test dev npm audit --prefix tools/podman/manual-dashboard` to check the
+locked packages. When updating `google-protobuf`, also update the matching `protoc-gen-js`
+version and archive SHA-256 in `tools/podman/Containerfile.web`. Run
+`./tools/podman-test build` to rebuild both browser views before using the lab.
 
 `build-acceptance` omits the WebRTC image and interactive-only setup. With
 `ACCEPTANCE_BOOTSTRAP_AUTOMATED=1`, bootstrap grants only the required test permissions, completes
@@ -143,7 +155,7 @@ support, and a provenance-matching golden state, start one disposable platform a
 ```
 
 Open `http://127.0.0.1:5173/`. This is the only published port and it is bound to host loopback.
-The dashboard combines an ADB-backed live Android display with a live Pebble `screendump` canvas,
+The dashboard combines live frames from the Android emulator's gRPC service with a Pebble `screendump` canvas,
 readiness indicators, relay-backed sensor inputs, and Back, Up, Select, and Down buttons. The
 keyboard equivalents are Q, W, S, and X respectively; left, up, right, and down arrows provide
 the same mapping. Keyboard shortcuts are suspended while an input or selector has focus.

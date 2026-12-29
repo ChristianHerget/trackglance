@@ -5,8 +5,8 @@
 An Android companion and native Pebble watchapp that display live Locus Map 4 track-recording
 statistics and control an active recording from a Pebble Time 2 or Pebble Round 2.
 
-The bridge supports Android 7.0 (API 24) or newer. The containerized acceptance environment uses
-Android 12L (API 32), independently of the bridge's installation minimum.
+The bridge supports Android 7.0 (API 24) or newer. Automated acceptance tests run on
+Android 14 (API 34).
 
 Fresh dashboards show elapsed time, distance, current speed, average speed, altitude, and current
 heart rate. Units and compact precision follow the granular preferences read from Locus Map; the
@@ -60,7 +60,7 @@ coordinated new snapshot and profile-transfer ordering baseline.
 - `docs/design-decisions.md` — log of architectural choices regarding Locus API integration and background execution.
 - `docs/end-to-end-testing.md` — complete installation, acceptance-test, troubleshooting, and
   containerization guide.
-- `docs/podman-testing.md` — rootless API 32 Podman build, provisioning, and automated-test workflow.
+- `docs/podman-testing.md` — rootless API 34 Podman build, provisioning, and automated-test workflow.
 
 The Android application ID is `app.trackglance.bridge`; the PBW companion metadata points to that
 package and this repository as the project/download page. A fork that changes the ID must update

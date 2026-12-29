@@ -10,6 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from apk_certificate import certificate_sha256
+
 PACKAGE_ID = "menion.android.locus"
 MAX_MIN_SDK = 34
 
@@ -33,24 +35,6 @@ def file_sha256(path: Path) -> str:
         while chunk := source.read(1024 * 1024):
             digest.update(chunk)
     return digest.hexdigest()
-
-
-def certificate_sha256(apksigner: str, apk: Path) -> str:
-    result = subprocess.run(
-        [apksigner, "verify", "--print-certs", str(apk)],
-        check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    if result.returncode:
-        raise ValueError("an APK signature could not be verified")
-    value = capture(
-        result.stdout,
-        r"^Signer #1 certificate SHA-256 digest: ([0-9a-fA-F]+)$",
-        "signing certificate SHA-256",
-    )
-    return value.lower()
 
 
 def badging(aapt: str, apk: Path) -> str:

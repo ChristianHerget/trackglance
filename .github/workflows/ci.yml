@@ -50,7 +50,7 @@ jobs:
           restore-keys: synthetic-${{ runner.os }}-${{ matrix.component }}-
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: v3.1.3
+          cosign-release: v3.1.7
       - name: Grant access to KVM
         if: matrix.component == 'android'
         run: |
@@ -89,7 +89,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: v3.1.3
+          cosign-release: v3.1.7
       - name: Validate committed documentation
         run: tools/podman-test documentation
       - name: Upload diagnostics
