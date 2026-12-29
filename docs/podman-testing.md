@@ -45,7 +45,8 @@ and all test runs publish no ports.
 | Input | Pin |
 | --- | --- |
 | Build image | `debian:12-slim@sha256:abd67ffcfa541b485a3dff59865ab629aa048a6c613e639d36e7456b0b229241` |
-| Android command-line tools | `13114758`, SHA-256 `7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee` |
+| Android command-line tools | 24.0 (build `17093898`), SHA-256 `c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3` |
+| Android CLI | 1.1.17205650, SHA-256 `b212fd14721f4d8eb384da72901230546bc67277a211eb1f41ef32f964896981` |
 | Android SDK packages | Platform Tools 37.0.3; API 32 revision 1; API 36 revision 2; API 37.0 revision 2; API 37.1 revision 1; Build Tools 36.0.0; NDK 28.2.13676358; CMake 3.22.1 |
 | Android Platform Tools archive | `platform-tools_r37.0.3-linux.zip`, SHA-256 `214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1` |
 | Android emulator container scripts | `0654f694b46794fae4b178f1e1a17cb60c5d2d34` |
@@ -64,8 +65,9 @@ atomically, and retries temporary HTTP or connection failures up to three times 
 It immediately rejects other HTTP errors, HTML, non-APK bytes, and checksum mismatches. Bootstrap
 then validates the Android metadata and signature inside the pinned build image.
 
-Android SDK packages are installed by Google's
-[`sdkmanager`](https://developer.android.com/tools/sdkmanager), after accepting the SDK licenses.
+The build replaces the command-line tools' automatic downloader with the pinned
+[Android CLI](https://developer.android.com/tools/agents/android-cli). It runs
+`android --no-metrics sdk install` to install the selected SDK packages.
 The build verifies every installed package revision and fails closed if a rolling SDK package has
 changed rather than silently producing a different image.
 The emulator image is generated with Google's pinned
