@@ -62,8 +62,8 @@ unversioned APK makes failures difficult to reproduce.
 
 Allow at least 15 GB of free disk for this repository, Gradle caches, Android SDK packages, the
 Pebble SDK, and an optional CoreApp source build. The known-good host used approximately 4.8 GB for
-the Android SDK, 1.6 GB for Pebble SDK data, and 3.8 GB for Gradle caches. Building CoreApp adds an
-NDK of approximately 2.2 GB and substantially more build output.
+the Android SDK, 1.6 GB for Pebble SDK data, and 3.8 GB for Gradle caches. The development image
+includes the NDK. Allow additional space for the Pebble App build output.
 
 ## 1. Build the development container
 
@@ -186,7 +186,8 @@ replay the lifecycle open and start polling.
 CoreApp's basic watch, QEMU, locker, and PebbleKit functionality does not require production API
 tokens. Some account, bug-reporting, transcription, and online services do. Keep any such tokens,
 Firebase configuration, and signing keys outside this repository and outside public container
-images. A CoreApp source build is large and may install NDK 28.2.13676358 and CMake 3.22.1.
+images. The build uses the NDK and CMake versions pinned in `tools/podman/versions.env`.
+After changing either version, rebuild the image with `./tools/podman-test build-static`.
 
 Confirm installed packages and versions:
 

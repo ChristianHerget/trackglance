@@ -1,8 +1,13 @@
 diff --git a/androidApp/build.gradle.kts b/androidApp/build.gradle.kts
-index 1a09f4f..a642afd 100644
+index 707815e..508b787 100644
 --- a/androidApp/build.gradle.kts
 +++ b/androidApp/build.gradle.kts
-@@ -59,7 +59,7 @@ android {
+@@ -40,3 +40,4 @@
+ android {
+     namespace = "coredevices.coreapp"
++    ndkVersion = providers.environmentVariable("ANDROID_NDK_VERSION").get()
+     compileSdk = libs.versions.android.compileSdk.get().toInt()
+@@ -59,7 +60,7 @@ android {
          testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
          ndk {
              //noinspection ChromeOsAbiSupport
@@ -12,10 +17,15 @@ index 1a09f4f..a642afd 100644
      }
      packaging {
 diff --git a/cactus-native/build.gradle.kts b/cactus-native/build.gradle.kts
-index 887b724..0525118 100644
+index c32d38d..bbf54db 100644
 --- a/cactus-native/build.gradle.kts
 +++ b/cactus-native/build.gradle.kts
-@@ -11,7 +11,7 @@ android {
+@@ -7,3 +7,4 @@
+ android {
+     namespace = "com.cactus.nativelib"
++    ndkVersion = providers.environmentVariable("ANDROID_NDK_VERSION").get()
+     compileSdk = libs.versions.android.compileSdk.get().toInt()
+@@ -11,10 +12,11 @@ android {
      defaultConfig {
          minSdk = libs.versions.android.minSdk.get().toInt()
          ndk {
@@ -24,8 +34,12 @@ index 887b724..0525118 100644
          }
      }
      externalNativeBuild {
+         cmake {
+             path = file("src/main/cpp/CMakeLists.txt")
++            version = providers.environmentVariable("ANDROID_CMAKE_VERSION").get()
+         }
 diff --git a/cactus-native/src/main/cpp/cactus_cpu.c b/cactus-native/src/main/cpp/cactus_cpu.c
-index 57a0f06..1149404 100644
+index fbd163d..b1df608 100644
 --- a/cactus-native/src/main/cpp/cactus_cpu.c
 +++ b/cactus-native/src/main/cpp/cactus_cpu.c
 @@ -1,8 +1,14 @@

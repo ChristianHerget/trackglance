@@ -20,8 +20,13 @@ git -C "$source_dir" apply "$patch_file"
 cp "$source_dir/androidApp/src/google-services-dummy.json" "$source_dir/androidApp/src/google-services.json"
 printf 'sdk.dir=%s\nLOCAL_RELEASE_BUILD=true\n' "$ANDROID_SDK_ROOT" > "$source_dir/local.properties"
 (
+  # Use the same native tools as the build image, even when AGP defaults change.
+  # shellcheck source=tools/podman/versions.env
+  source "$workspace/tools/podman/versions.env"
+  export ANDROID_NDK_VERSION ANDROID_CMAKE_VERSION
   cd "$source_dir"
-  ./gradlew --no-daemon --quiet --warning-mode=none :androidApp:assembleDebug
+  ./gradlew --no-daemon --quiet --warning-mode=none \
+    -Pandroid.builder.sdkDownload=false :androidApp:assembleDebug
 )
 core_apk=$(find "$source_dir/androidApp/build/outputs/apk/debug" -maxdepth 1 -type f -name '*.apk' -print -quit)
 test -n "$core_apk"
