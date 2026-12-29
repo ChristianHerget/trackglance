@@ -15,7 +15,8 @@ BUILD_ROOT="$PROJECT_DIR/build/podman"
 IMAGE_PREFIX=localhost/trackglance
 BUILD_IMAGE="$IMAGE_PREFIX/build:$RELEASE_VERSION"
 GENERATOR_IMAGE="$IMAGE_PREFIX/emulator-generator:$ANDROID_EMULATOR_SCRIPTS_COMMIT"
-GENERATED_EMULATOR_IMAGE="$IMAGE_PREFIX/android-api${ANDROID_SYSTEM_API}-generated:15917651"
+EMULATOR_ARCHIVE_STEM=${ANDROID_EMULATOR_URL%.zip}
+GENERATED_EMULATOR_IMAGE="$IMAGE_PREFIX/android-api${ANDROID_SYSTEM_API}-generated:${EMULATOR_ARCHIVE_STEM##*-}"
 GENERATED_EMULATOR_LATEST="$IMAGE_PREFIX/android-api${ANDROID_SYSTEM_API}-generated:latest"
 GENERATED_EMULATOR_BARE=android-api${ANDROID_SYSTEM_API}-generated:latest
 GENERATED_SYSTEM_IMAGE="$IMAGE_PREFIX/sys-${ANDROID_SYSTEM_API}-google-x64:latest"
@@ -433,7 +434,7 @@ build_emulator_image() {
     --volume "$DOWNLOAD_VOLUME:/downloads" \
     --volume "$BUILD_ROOT/generated:/generated" \
     "$GENERATOR_IMAGE" bash -euo pipefail -c '
-      emulator_zip=/downloads/emulator-linux_x64-15917651.zip
+      emulator_zip=/downloads/${ANDROID_EMULATOR_URL##*/}
       system_zip=/downloads/${ANDROID_SYSTEM_IMAGE_URL##*/}
       echo "$ANDROID_EMULATOR_SHA256  $emulator_zip" | sha256sum --check --strict >/dev/null 2>&1 \
         || curl --fail --location --retry 4 --retry-all-errors --retry-delay 2 \

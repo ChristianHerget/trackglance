@@ -17,6 +17,17 @@ RELEASE_MANIFEST_POLICY = ROOT / "tools" / "podman" / "check_release_manifest.py
 
 
 class StaticPreflightTest(unittest.TestCase):
+    def test_generated_emulator_image_uses_the_pinned_archive_build_number(self):
+        script = 'source "$1"; echo "$ANDROID_EMULATOR_URL"; echo "$GENERATED_EMULATOR_IMAGE"'
+        url, image = subprocess.check_output(
+            ["bash", "-ec", script, "bash", str(PODMAN_TEST)], text=True
+        ).splitlines()
+        build = image.rsplit(":", 1)[-1]
+        self.assertRegex(build, r"^\d+$")
+        self.assertTrue(url.endswith(f"/emulator-linux_x64-{build}.zip"), (url, image))
+        source = PODMAN_TEST.read_text(encoding="utf-8")
+        self.assertIn('emulator_zip=/downloads/${ANDROID_EMULATOR_URL##*/}', source)
+
     def test_large_emulator_downloads_resume_and_retry_transport_failures(self):
         source = PODMAN_TEST.read_text(encoding="utf-8")
         generator = source.split("build_emulator_image() {", 1)[1].split(
