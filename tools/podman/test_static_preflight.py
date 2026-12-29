@@ -11,7 +11,7 @@ from script_test_support import (
 )
 GENERATOR_CONTAINERFILE = ROOT / "tools" / "podman" / "Containerfile.generator"
 
-EMULATOR_PATH_PATCH = ROOT / "tools" / "podman" / "patches" / "android-emulator-dest-path.patch"
+VERSIONS = ROOT / "tools" / "podman" / "versions.env"
 
 RELEASE_MANIFEST_POLICY = ROOT / "tools" / "podman" / "check_release_manifest.py"
 
@@ -39,12 +39,14 @@ class StaticPreflightTest(unittest.TestCase):
         self.assertIn("-no-metrics", entrypoint)
         self.assertNotIn("-no-snapshot-save", entrypoint)
 
-    def test_pinned_emulator_generator_applies_its_dest_path_compatibility_patch(self):
-        containerfile = GENERATOR_CONTAINERFILE.read_text(encoding="utf-8")
-        patch = EMULATOR_PATH_PATCH.read_text(encoding="utf-8")
-        self.assertIn("git -C /opt/aemu apply --check", containerfile)
-        self.assertIn('Path(args.dest) / "sys_img"', patch)
-        self.assertIn("Path(args.dest)", patch)
+    def test_generator_and_webrtc_verify_the_pinned_emulator_scripts_commit(self):
+        versions = VERSIONS.read_text(encoding="utf-8")
+        self.assertRegex(versions, r"(?m)^ANDROID_EMULATOR_SCRIPTS_COMMIT=[0-9a-f]{40}$")
+        for path in (GENERATOR_CONTAINERFILE, WEB_CONTAINERFILE):
+            with self.subTest(image=path.name):
+                source = path.read_text(encoding="utf-8")
+                self.assertIn('git -C /opt/aemu checkout --detach "${ANDROID_EMULATOR_SCRIPTS_COMMIT}"', source)
+                self.assertIn('test "$(git -C /opt/aemu rev-parse HEAD)" = "${ANDROID_EMULATOR_SCRIPTS_COMMIT}"', source)
 
     def test_webrtc_image_generates_the_javascript_protocol_module(self):
         containerfile = WEB_CONTAINERFILE.read_text(encoding="utf-8")

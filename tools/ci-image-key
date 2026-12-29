@@ -18,7 +18,6 @@ case "$kind" in
       tools/podman/android-emulator-entrypoint.sh
       tools/podman/build-coreapp.sh
       tools/podman/coreapp-x86_64.patch
-      tools/podman/patches/android-emulator-dest-path.patch
     )
     ;;
   codeql-kotlin)

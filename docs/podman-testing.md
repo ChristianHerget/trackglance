@@ -48,7 +48,7 @@ and all test runs publish no ports.
 | Android command-line tools | `13114758`, SHA-256 `7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee` |
 | Android SDK packages | Platform Tools 37.0.1; API 32 revision 1; API 36 revision 2; API 37.0 revision 2; API 37.1 revision 1; Build Tools 36.0.0; NDK 28.2.13676358; CMake 3.22.1 |
 | Android Platform Tools archive | `platform-tools_r37.0.1-linux.zip`, SHA-256 `d230f13842f60f782a8645f9c813f8f845bf36089ea7289f28c48f17979313f1` |
-| Android emulator container scripts | `0654f694b46794fae4b178f1e1a17cb60c5d2d34` |
+| Android emulator container scripts | `0aa7b0dc0556a8fa1827bf5c8a2f2a04e5301fb6` |
 | Android emulator WebRTC protocol definitions | AEMU `emu-main-dev` commit `863dffe2c8c7d278c918f1fc409f85d3188c691e` |
 | API 34 Google APIs x86_64 image | revision 14, `x86_64-34_r14.zip`, SHA-256 `783a40134baf4f3012d4464fbe1571b1612a0dbd2e7a44d14bd8328923443833` |
 | Android Emulator | 37.1.11, `emulator-linux_x64-15917651.zip`, SHA-256 `95771e0ae431897b2a4bd2d97fa095f29a8b0624a7b216baf529f9306161c266` |
@@ -68,16 +68,14 @@ Android SDK packages are installed by Google's
 [`sdkmanager`](https://developer.android.com/tools/sdkmanager), after accepting the SDK licenses.
 The build verifies every installed package revision and fails closed if a rolling SDK package has
 changed rather than silently producing a different image.
-The emulator image is generated with Google's pinned
+The generator and WebRTC images verify the pinned commit of Google's
 [Android emulator container scripts](https://github.com/google/android-emulator-container-scripts).
-The pinned WebRTC gateway generates both its Python protocol stubs and the browser's
-`emulator_controller_pb.js` module from a pinned AEMU source commit; neither a moving branch nor
-host-provided generated files are used. Its Vite proxy targets the gateway explicitly at
-`127.0.0.1`, avoiding ambiguous container-local `localhost` resolution. A small checked-in
-compatibility patch converts the generator's parsed `--dest` string back to a `Path`;
-`git apply --check` makes upstream drift against the pinned generator commit fail loudly.
-It uses the Google APIs image, not the Play Store image: Google Play Services are available, while
-Locus Map is installed from the validated fixture input directory. Emulator metrics are disabled.
+The generator includes the [upstream fix for `--dest`](https://github.com/google/android-emulator-container-scripts/pull/416).
+The WebRTC gateway generates its Python protocol stubs and the browser's
+`emulator_controller_pb.js` module from the pinned AEMU commit. Its Vite proxy targets the
+gateway at `127.0.0.1` to avoid ambiguous container-local `localhost` resolution.
+The emulator uses the Google APIs image with Google Play Services. The harness installs
+Locus Map from the validated fixture directory. Emulator metrics are disabled.
 
 The Pebble App build copies its committed dummy Firebase configuration and applies the reviewed
 `tools/podman/coreapp-x86_64.patch`. That patch adds the app's x86_64 ABI and makes the Cactus native
