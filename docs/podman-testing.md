@@ -54,7 +54,7 @@ and all test runs publish no ports.
 | Android Emulator | 37.1.11, `emulator-linux_x64-15917651.zip`, SHA-256 `95771e0ae431897b2a4bd2d97fa095f29a8b0624a7b216baf529f9306161c266` |
 | Pebble App source | `coredevices/mobileapp` commit `38fd4c6892599d6a02b4b3ca0b3fd518a51d6170` |
 | Pebble Tool / SDK | 5.5.1 / 4.44 |
-| uv bootstrap | 0.12.4, SHA-256 `c8c60f47e6f88d18dbf6f33d7279fb1fbf7ae76631768152cf5578c3d65729b4` |
+| uv bootstrap | 0.14.0, SHA-256 `5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9` |
 | Public Locus fixture | 4.36.1 (1221), SHA-256 `3e766cbc8775be33e7686c4151a2ea61d45eb456891e2148d925a10d782e6bd3` |
 
 `tools/locus-test-apk.properties` is the fixture source of truth. Besides its user-managed public
