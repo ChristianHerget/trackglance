@@ -181,7 +181,21 @@ class ContinuousIntegrationWorkflowTest(unittest.TestCase):
             versions,
         )
 
-    def test_platform_tools_use_the_pinned_archive_instead_of_sdkmanagers_latest(self):
+    def test_android_cli_is_verified_before_installing_sdk_packages(self):
+        source = BUILD_CONTAINERFILE.read_text(encoding="utf-8")
+        versions = VERSIONS.read_text(encoding="utf-8")
+        self.assertRegex(versions, r"(?m)^ANDROID_CLI_VERSION=\d+\.\d+\.\d+$")
+        self.assertRegex(versions, r"(?m)^ANDROID_CLI_SHA256=[a-f0-9]{64}$")
+        download = source.index("android/cli/${ANDROID_CLI_VERSION}/linux_x86_64/android-cli")
+        verify = source.index('echo "${ANDROID_CLI_SHA256}  /tmp/android-tools/android" | sha256sum --check --strict')
+        install = source.index(
+            "install -m 0755 /tmp/android-tools/android /opt/android-sdk/cmdline-tools/latest/bin/android"
+        )
+        self.assertLess(download, verify)
+        self.assertLess(verify, install)
+        self.assertLess(install, source.index("android --no-metrics sdk install"))
+
+    def test_platform_tools_use_the_pinned_archive_instead_of_the_latest_sdk_package(self):
         source = BUILD_CONTAINERFILE.read_text(encoding="utf-8")
         versions = VERSIONS.read_text(encoding="utf-8")
         self.assertIn("platform-tools_r${ANDROID_PLATFORM_TOOLS_VERSION}-linux.zip", source)
@@ -191,8 +205,8 @@ class ContinuousIntegrationWorkflowTest(unittest.TestCase):
             source,
         )
         self.assertRegex(versions, r"(?m)^ANDROID_PLATFORM_TOOLS_SHA256=[a-f0-9]{64}$")
-        install = source.split("sdkmanager --install", 1)[1].split("sdk_revision", 1)[0]
-        self.assertNotIn('"platform-tools"', install)
+        install = source.split("android --no-metrics sdk install", 1)[1].split("sdk_revision", 1)[0]
+        self.assertNotIn("platform-tools", install)
 
     def test_full_acceptance_is_weekly_and_manual(self):
         source = (ROOT / ".github/workflows/acceptance.yml").read_text()

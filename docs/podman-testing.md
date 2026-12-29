@@ -2,9 +2,9 @@
 
 For focused test selection and completion checks, see [Focused testing](testing.md).
 
-The repository includes a Docker and rootless Podman workflow for x86_64 Linux hosts with KVM. It runs
-all automated Android tests on Android 14, API 34. API 34 is the acceptance runtime, while the
-bridge remains installable on Android 7.0 (API 24); Platform 36 remains the compile and target SDK.
+The Docker and rootless Podman workflows run Android tests on Android 14 (API 34) using x86_64
+Linux hosts with KVM. The bridge supports Android 7.0 (API 24) and newer. It compiles against
+SDK 37.1 and targets API 36. The build image also includes SDK 37.2 for compatibility testing.
 
 Three public, immutable CI images contain only the reproducible Android/Pebble toolchains, the API
 34 emulator, and the Pebble App APK built from its pinned public source. Locally, the Locus APK
@@ -45,9 +45,12 @@ and all test runs publish no ports.
 | Input | Pin |
 | --- | --- |
 | Build image | `debian:12-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c` |
-| Android command-line tools | `13114758`, SHA-256 `7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee` |
-| Android SDK packages | Platform Tools 37.0.1; API 32 revision 1; API 36 revision 2; API 37.0 revision 2; API 37.1 revision 1; Build Tools 36.0.0; NDK 28.2.13676358; CMake 3.22.1 |
-| Android Platform Tools archive | `platform-tools_r37.0.1-linux.zip`, SHA-256 `d230f13842f60f782a8645f9c813f8f845bf36089ea7289f28c48f17979313f1` |
+| Android command-line tools | 24.0 (build `17093898`), SHA-256 `c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3` |
+| Android CLI | 1.1.17205650, SHA-256 `b212fd14721f4d8eb384da72901230546bc67277a211eb1f41ef32f964896981` |
+| Android SDK packages | Platform Tools 37.0.3, API 32 revision 1, API 36 revision 2, API 37.0 revision 2, API 37.1 revision 1, API 37.2 revision 2 |
+| Android Build Tools | 37.0.0 (command line) and 36.0.0 (AGP default) |
+| Android native tools | NDK 30.0.16248370 and CMake 4.4.5 |
+| Android Platform Tools archive | `platform-tools_r37.0.3-linux.zip`, SHA-256 `214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1` |
 | Android emulator container scripts | `0654f694b46794fae4b178f1e1a17cb60c5d2d34` |
 | Android emulator WebRTC protocol definitions | AEMU `emu-main-dev` commit `863dffe2c8c7d278c918f1fc409f85d3188c691e` |
 | API 34 Google APIs x86_64 image | revision 14, `x86_64-34_r14.zip`, SHA-256 `783a40134baf4f3012d4464fbe1571b1612a0dbd2e7a44d14bd8328923443833` |
@@ -64,8 +67,9 @@ atomically, and retries temporary HTTP or connection failures up to three times 
 It immediately rejects other HTTP errors, HTML, non-APK bytes, and checksum mismatches. Bootstrap
 then validates the Android metadata and signature inside the pinned build image.
 
-Android SDK packages are installed by Google's
-[`sdkmanager`](https://developer.android.com/tools/sdkmanager), after accepting the SDK licenses.
+The build replaces the command-line tools' automatic downloader with the pinned
+[Android CLI](https://developer.android.com/tools/agents/android-cli). It runs
+`android --no-metrics sdk install` to install the selected SDK packages.
 The build verifies every installed package revision and fails closed if a rolling SDK package has
 changed rather than silently producing a different image.
 The emulator image is generated with Google's pinned
@@ -82,7 +86,8 @@ Locus Map is installed from the validated fixture input directory. Emulator metr
 The Pebble App build copies its committed dummy Firebase configuration and applies the reviewed
 `tools/podman/coreapp-x86_64.patch`. That patch adds the app's x86_64 ABI and makes the Cactus native
 capability probe return unsupported on non-ARM CPUs, keeping local Cactus features disabled on the
-emulator.
+emulator. The build helper passes the pinned NDK and CMake versions to Gradle and disables
+automatic SDK downloads. Rebuild the development image when either pin changes.
 
 ## Build and provision
 

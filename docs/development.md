@@ -11,10 +11,10 @@ to verify parity without changing files.
 
 For the complete installation, QEMU/CoreApp setup, end-to-end acceptance procedure, troubleshooting,
 and containerization roadmap, see [End-to-end development and testing](end-to-end-testing.md).
-For the automated rootless Android 12L environment, see [Podman test environment](podman-testing.md).
+For the automated Android 14 environment, see [Podman test environment](podman-testing.md).
 
-The bridge supports API 24 and newer. Android 14/API 34 is the sole automated acceptance runtime,
-not the product installation minimum. Platform 36 remains the compile and target SDK.
+The bridge supports Android 7.0 (API 24) and newer. It compiles against SDK 37.1 and targets API 36.
+Automated acceptance tests run on Android 14 (API 34).
 
 ## Repository security merge gates
 

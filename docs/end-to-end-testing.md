@@ -51,7 +51,7 @@ The development container uses these versions for the Android and watch builds.
 | Pebble Tool | 5.5.1 |
 | Pebble SDK | 4.44 |
 | Android compile/target SDK | 37.1 / 36 |
-| Android Build Tools | 36.0.0 |
+| Android Build Tools | 37.0.0 (command line) and 36.0.0 (AGP default) |
 | Bridge and watchapp | 0.2.8 |
 | Wire protocol | v4 |
 | CoreApp QEMU support | `coredevices/mobileapp` commit `38fd4c6892599d6a02b4b3ca0b3fd518a51d6170` |
@@ -62,8 +62,8 @@ unversioned APK makes failures difficult to reproduce.
 
 Allow at least 15 GB of free disk for this repository, Gradle caches, Android SDK packages, the
 Pebble SDK, and an optional CoreApp source build. The known-good host used approximately 4.8 GB for
-the Android SDK, 1.6 GB for Pebble SDK data, and 3.8 GB for Gradle caches. Building CoreApp adds an
-NDK of approximately 2.2 GB and substantially more build output.
+the Android SDK, 1.6 GB for Pebble SDK data, and 3.8 GB for Gradle caches. The development image
+includes the NDK. Allow additional space for the Pebble App build output.
 
 ## 1. Build the development container
 
@@ -151,7 +151,7 @@ testing the bridge.
 A Play-distributed CoreApp APK may be ARM-only. Check before using a generic x86 Android emulator:
 
 ```sh
-"$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging coreapp.apk \
+aapt dump badging coreapp.apk \
   | grep native-code
 adb -s "$ANDROID_SERIAL" shell getprop ro.product.cpu.abilist
 ```
@@ -186,7 +186,8 @@ replay the lifecycle open and start polling.
 CoreApp's basic watch, QEMU, locker, and PebbleKit functionality does not require production API
 tokens. Some account, bug-reporting, transcription, and online services do. Keep any such tokens,
 Firebase configuration, and signing keys outside this repository and outside public container
-images. A CoreApp source build is large and may install NDK 28.2.13676358 and CMake 3.22.1.
+images. The build uses the NDK and CMake versions pinned in `tools/podman/versions.env`.
+After changing either version, rebuild the image with `./tools/podman-test build-static`.
 
 Confirm installed packages and versions:
 
