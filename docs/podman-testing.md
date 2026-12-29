@@ -47,7 +47,7 @@ and all test runs publish no ports.
 | Build image | `debian:12-slim@sha256:abd67ffcfa541b485a3dff59865ab629aa048a6c613e639d36e7456b0b229241` |
 | Android command-line tools | 24.0 (build `17093898`), SHA-256 `c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3` |
 | Android CLI | 1.1.17205650, SHA-256 `b212fd14721f4d8eb384da72901230546bc67277a211eb1f41ef32f964896981` |
-| Android SDK packages | Platform Tools 37.0.3; API 32 revision 1; API 36 revision 2; API 37.0 revision 2; API 37.1 revision 1; API 37.2 revision 2; Build Tools 36.0.0; NDK 28.2.13676358; CMake 3.22.1 |
+| Android SDK packages | Platform Tools 37.0.3; API 32 revision 1; API 36 revision 2; API 37.0 revision 2; API 37.1 revision 1; API 37.2 revision 2; Build Tools 37.0.0 (command line) and 36.0.0 (AGP default); NDK 28.2.13676358; CMake 3.22.1 |
 | Android Platform Tools archive | `platform-tools_r37.0.3-linux.zip`, SHA-256 `214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1` |
 | Android emulator container scripts | `0654f694b46794fae4b178f1e1a17cb60c5d2d34` |
 | Android emulator WebRTC protocol definitions | AEMU `emu-main-dev` commit `863dffe2c8c7d278c918f1fc409f85d3188c691e` |
