@@ -86,7 +86,7 @@ configurations.named("detekt") {
             "io.opentelemetry:opentelemetry-context:1.69.1",
         )
         dependencySubstitution {
-            substitute(module("org.lz4:lz4-java")).using(module("at.yawk.lz4:lz4-java:1.11.4"))
+            substitute(module("org.lz4:lz4-java")).using(module("at.yawk.lz4:lz4-java:1.17.1"))
         }
     }
 }
@@ -111,7 +111,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("io.rebble.pebblekit2:client:1.3.2")
-    implementation("com.github.asamm.locus-api:locus-api-android:0.10.1")
+    implementation("com.github.asamm.locus-api:locus-api-android:0.11.1")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
