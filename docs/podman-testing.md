@@ -44,7 +44,7 @@ and all test runs publish no ports.
 
 | Input | Pin |
 | --- | --- |
-| Build image | `debian:12-slim@sha256:abd67ffcfa541b485a3dff59865ab629aa048a6c613e639d36e7456b0b229241` |
+| Build image | `debian:12-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c` |
 | Android command-line tools | `13114758`, SHA-256 `7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee` |
 | Android SDK packages | Platform Tools 37.0.1; API 32 revision 1; API 36 revision 2; API 37.0 revision 2; API 37.1 revision 1; Build Tools 36.0.0; NDK 28.2.13676358; CMake 3.22.1 |
 | Android Platform Tools archive | `platform-tools_r37.0.1-linux.zip`, SHA-256 `d230f13842f60f782a8645f9c813f8f845bf36089ea7289f28c48f17979313f1` |
