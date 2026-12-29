@@ -174,10 +174,10 @@ class ContinuousIntegrationWorkflowTest(unittest.TestCase):
         containerfile = BUILD_CONTAINERFILE.read_text(encoding="utf-8")
         versions = VERSIONS.read_text(encoding="utf-8")
         self.assertIn("node-v${NODE_VERSION}-linux-x64.tar.xz", containerfile)
-        self.assertIn("NODE_VERSION=22.23.2", versions)
+        self.assertIn("NODE_VERSION=26.15.1", versions)
         self.assertIn(
             "NODE_X86_64_SHA256="
-            "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307",
+            "382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae",
             versions,
         )
 
