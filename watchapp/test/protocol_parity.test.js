@@ -8,6 +8,8 @@ const root = path.resolve(__dirname, '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const packageJson = JSON.parse(read('watchapp/package.json'));
 const packageLock = JSON.parse(read('watchapp/package-lock.json'));
+// Load PebbleKit JS without Node's file-backed Web Storage.
+delete global.localStorage;
 const pkjs = require('../src/pkjs/index.js');
 const kotlin = read('android/app/src/main/java/io/github/christianherget/trackglance/bridge/protocol/BridgeProtocol.kt');
 const androidBuild = read('android/app/build.gradle.kts');
