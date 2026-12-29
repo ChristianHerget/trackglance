@@ -25,12 +25,7 @@ python3 tools/podman/check_release_manifest.py \
   --version-name "$expected_version" \
   --target-sdk "$expected_target"
 
-expected=$(tr -d '[:space:]' < trackglance-release-certificate.sha256)
-actual=$(apksigner verify --verbose --print-certs "$release_apk" |
-  sed -n 's/^Signer #1 certificate SHA-256 digest: //p' |
-  tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')
-test -n "$actual"
-test "$actual" = "$expected"
+python3 tools/podman/apk_certificate.py "$release_apk" trackglance-release-certificate.sha256
 
 npm ci --prefix watchapp
 (cd watchapp && pebble clean && pebble build && npm run verify:pbw)
