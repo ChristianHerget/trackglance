@@ -49,7 +49,7 @@ and all test runs publish no ports.
 | Android CLI | 1.1.17205650, SHA-256 `b212fd14721f4d8eb384da72901230546bc67277a211eb1f41ef32f964896981` |
 | Android SDK packages | Platform Tools 37.0.3, API 32 revision 1, API 36 revision 2, API 37.0 revision 2, API 37.1 revision 1, API 37.2 revision 2 |
 | Android Build Tools | 37.0.0 (command line) and 36.0.0 (AGP default) |
-| Android native tools | NDK 30.0.16248370 and CMake 3.22.1 |
+| Android native tools | NDK 30.0.16248370 and CMake 4.4.5 |
 | Android Platform Tools archive | `platform-tools_r37.0.3-linux.zip`, SHA-256 `214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1` |
 | Android emulator container scripts | `0654f694b46794fae4b178f1e1a17cb60c5d2d34` |
 | Android emulator WebRTC protocol definitions | AEMU `emu-main-dev` commit `863dffe2c8c7d278c918f1fc409f85d3188c691e` |
