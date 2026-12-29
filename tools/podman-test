@@ -519,6 +519,8 @@ build_images() {
       --build-arg "BASE_IMAGE=$BASE_IMAGE" \
       --build-arg "ANDROID_EMULATOR_SCRIPTS_COMMIT=$ANDROID_EMULATOR_SCRIPTS_COMMIT" \
       --build-arg "AEMU_PROTOS_COMMIT=$AEMU_PROTOS_COMMIT" \
+      --build-arg "NODE_VERSION=$NODE_VERSION" \
+      --build-arg "NODE_X86_64_SHA256=$NODE_X86_64_SHA256" \
       --file "$SCRIPT_DIR/podman/Containerfile.web" \
       --tag "$WEB_IMAGE" "$PROJECT_DIR"
   fi

@@ -6,7 +6,7 @@ LABEL io.trackglance.manual-lab="1"
 ARG ANDROID_EMULATOR_SCRIPTS_COMMIT
 ARG AEMU_PROTOS_COMMIT
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates git libprotobuf-dev nodejs npm protobuf-compiler python3 python3-pip python3-venv && \
+        ca-certificates curl git libprotobuf-dev protobuf-compiler python3 python3-pip python3-venv xz-utils && \
     apt-get clean && rm -rf /var/lib/apt/lists/* && \
     git clone https://github.com/google/android-emulator-container-scripts.git /opt/aemu && \
     git -C /opt/aemu checkout --detach "${ANDROID_EMULATOR_SCRIPTS_COMMIT}" && \
@@ -25,6 +25,16 @@ RUN python3 -m venv /opt/gateway-venv && \
     cd /opt/aemu/gateway && \
     BAZEL_ROOT=/opt/aemu-root /opt/gateway-venv/bin/python setup.py build_py && \
     BAZEL_ROOT=/opt/aemu-root /opt/gateway-venv/bin/pip install --no-cache-dir /opt/aemu/gateway
+
+ARG NODE_VERSION
+ARG NODE_X86_64_SHA256
+RUN curl --fail --location --retry 4 \
+      "https://nodejs.org/download/release/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" \
+      --output /tmp/node.tar.xz && \
+    echo "${NODE_X86_64_SHA256}  /tmp/node.tar.xz" | sha256sum --check --strict && \
+    tar -xJf /tmp/node.tar.xz --strip-components=1 -C /usr/local && \
+    rm -f /tmp/node.tar.xz && \
+    test "$(node --version)" = "v${NODE_VERSION}"
 
 RUN sed -i \
       -e 's|ws://localhost:8080|ws://127.0.0.1:8080|' \
