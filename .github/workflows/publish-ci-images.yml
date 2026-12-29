@@ -57,7 +57,7 @@ jobs:
         run: echo "${{ github.token }}" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: v3.1.3
+          cosign-release: v3.1.7
       - name: Verify existing images and publish missing images
         id: publish
         run: tools/publish-ci-images

@@ -1,5 +1,6 @@
 import hashlib
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -8,6 +9,7 @@ from script_test_support import (
     ROOT,
     PODMAN_TEST,
     CODEQL_WORKFLOW,
+    action_declarations,
 )
 CI_IMAGE_WORKFLOW = ROOT / ".github" / "workflows" / "publish-ci-images.yml"
 
@@ -39,6 +41,19 @@ class PublishedCiImageTest(unittest.TestCase):
         self.assertIn("@sha256:[a-f0-9]{64}", source)
         self.assertIn('"$SCRIPT_DIR/verify-ci-image"', source)
         self.assertIn("build_project_inputs false false", source)
+
+    def test_workflows_install_the_same_pinned_cosign_release(self):
+        releases = set()
+        for path in CI_IMAGE_WORKFLOW.parent.glob("*.y*ml"):
+            source = path.read_text(encoding="utf-8")
+            installers = sum(
+                action.startswith("sigstore/cosign-installer@") for action in action_declarations(source)
+            )
+            pins = re.findall(r"(?m)^[ \t]+cosign-release:[ \t]+(v\d+\.\d+\.\d+)[ \t]*$", source)
+            with self.subTest(workflow=path.name):
+                self.assertEqual(len(pins), installers)
+            releases.update(pins)
+        self.assertEqual(len(releases), 1, sorted(releases))
 
     def test_local_signature_verification_uses_a_digest_pinned_cosign_fallback(self):
         source = CI_IMAGE_VERIFIER.read_text(encoding="utf-8")
