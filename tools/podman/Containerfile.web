@@ -6,7 +6,8 @@ LABEL io.trackglance.manual-lab="1"
 ARG ANDROID_EMULATOR_SCRIPTS_COMMIT
 ARG AEMU_PROTOS_COMMIT
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates curl git libprotobuf-dev protobuf-compiler python3 python3-pip python3-venv xz-utils && \
+        ca-certificates curl git libatomic1 libprotobuf-dev protobuf-compiler \
+        python3 python3-pip python3-venv xz-utils && \
     apt-get clean && rm -rf /var/lib/apt/lists/* && \
     git clone https://github.com/google/android-emulator-container-scripts.git /opt/aemu && \
     git -C /opt/aemu checkout --detach "${ANDROID_EMULATOR_SCRIPTS_COMMIT}" && \
