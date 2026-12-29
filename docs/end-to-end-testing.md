@@ -47,7 +47,7 @@ The development container uses these versions for the Android and watch builds.
 | Component | Known-good version or setting |
 | --- | --- |
 | JDK | 17 |
-| Node.js | 22.23.2 |
+| Node.js | 26.15.1 |
 | Pebble Tool | 5.5.1 |
 | Pebble SDK | 4.44 |
 | Android compile/target SDK | 37.1 / 36 |

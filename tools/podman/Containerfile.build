@@ -108,7 +108,7 @@ RUN curl --fail --location --retry 4 \
     install -m 0755 /tmp/uv-x86_64-unknown-linux-gnu/uv /usr/local/bin/uv && \
     rm -rf /tmp/uv.tar.gz /tmp/uv-x86_64-unknown-linux-gnu && \
     uv python install 3.13 && \
-    uv tool install "ruff==0.16.4" --python 3.13 && \
+    uv tool install "ruff==0.17.8" --python 3.13 && \
     uv tool install "pebble-tool==${PEBBLE_TOOL_VERSION}" --python 3.13 && \
     pebble sdk install "${PEBBLE_SDK_VERSION}" && \
     pebble sdk activate "${PEBBLE_SDK_VERSION}"

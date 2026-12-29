@@ -4,6 +4,9 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const {JSDOM} = require('jsdom');
+
+// Load PebbleKit JS without Node's file-backed Web Storage.
+delete global.localStorage;
 const config = require('../src/pkjs/index.js');
 const packageVersion = require('../package.json').version;
 

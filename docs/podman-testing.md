@@ -44,7 +44,7 @@ and all test runs publish no ports.
 
 | Input | Pin |
 | --- | --- |
-| Build image | `debian:12-slim@sha256:abd67ffcfa541b485a3dff59865ab629aa048a6c613e639d36e7456b0b229241` |
+| Build image | `debian:12-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c` |
 | Android command-line tools | 24.0 (build `17093898`), SHA-256 `c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3` |
 | Android CLI | 1.1.17205650, SHA-256 `b212fd14721f4d8eb384da72901230546bc67277a211eb1f41ef32f964896981` |
 | Android SDK packages | Platform Tools 37.0.3, API 32 revision 1, API 36 revision 2, API 37.0 revision 2, API 37.1 revision 1, API 37.2 revision 2 |
@@ -57,7 +57,7 @@ and all test runs publish no ports.
 | Android Emulator | 37.1.11, `emulator-linux_x64-15917651.zip`, SHA-256 `95771e0ae431897b2a4bd2d97fa095f29a8b0624a7b216baf529f9306161c266` |
 | Pebble App source | `coredevices/mobileapp` commit `38fd4c6892599d6a02b4b3ca0b3fd518a51d6170` |
 | Pebble Tool / SDK | 5.5.1 / 4.44 |
-| uv bootstrap | 0.12.4, SHA-256 `c8c60f47e6f88d18dbf6f33d7279fb1fbf7ae76631768152cf5578c3d65729b4` |
+| uv bootstrap | 0.14.0, SHA-256 `5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9` |
 | Public Locus fixture | 4.36.1 (1221), SHA-256 `3e766cbc8775be33e7686c4151a2ea61d45eb456891e2148d925a10d782e6bd3` |
 
 `tools/locus-test-apk.properties` is the fixture source of truth. Besides its user-managed public
@@ -105,6 +105,13 @@ user-scoped service is removed immediately afterward. It also builds the x86_64 
 bridge APK, and PBW. Build-time network access is expected. Named Gradle, npm, and download caches
 are reused on later invocations.
 
+Interactive bootstrap and the manual dashboard share the Node.js version from
+`tools/podman/versions.env` and the npm lockfile in `tools/podman/manual-dashboard/`.
+Run `./tools/podman-test dev npm audit --prefix tools/podman/manual-dashboard` to check the
+locked packages. When updating `google-protobuf`, also update the matching `protoc-gen-js`
+version and archive SHA-256 in `tools/podman/Containerfile.web`. Run
+`./tools/podman-test build` to rebuild both browser views before using the lab.
+
 `build-acceptance` omits the WebRTC image and interactive-only setup. With
 `ACCEPTANCE_BOOTSTRAP_AUTOMATED=1`, bootstrap grants only the required test permissions, completes
 Locus's first-run setup, verifies its default recording profiles, and leaves CoreApp onboarding to
@@ -150,7 +157,7 @@ support, and a provenance-matching golden state, start one disposable platform a
 ```
 
 Open `http://127.0.0.1:5173/`. This is the only published port and it is bound to host loopback.
-The dashboard combines an ADB-backed live Android display with a live Pebble `screendump` canvas,
+The dashboard combines live frames from the Android emulator's gRPC service with a Pebble `screendump` canvas,
 readiness indicators, relay-backed sensor inputs, and Back, Up, Select, and Down buttons. The
 keyboard equivalents are Q, W, S, and X respectively; left, up, right, and down arrows provide
 the same mapping. Keyboard shortcuts are suspended while an input or selector has focus.
