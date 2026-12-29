@@ -210,8 +210,8 @@ def main():
         js = bundle.read("pebble-js-app.js").decode()
     (artifacts / "packaged-pkjs.js").write_text(js)
     version = int(re.search(r"var V = (\d+);", js)[1])
-    versions = dict(line.split("=", 1) for line in (ROOT / "tools/podman/versions.env").read_text().splitlines() if "=" in line)
-    sdk = Path(os.environ.get("XDG_DATA_HOME", "/opt/pebble-data")) / "pebble-sdk/SDKs" / versions["PEBBLE_SDK_VERSION"]
+    # Published images can still use the previous SDK while a new pin is under review.
+    sdk = Path(os.environ.get("XDG_DATA_HOME", "/opt/pebble-data")) / "pebble-sdk/SDKs/current"
     board = sdk / "sdk-core/pebble" / args.platform
     processes = []
     connection = None

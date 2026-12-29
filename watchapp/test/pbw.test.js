@@ -203,6 +203,7 @@ assert.strictEqual(appInfo.shortName,packageJson.pebble.displayName);
 assert.strictEqual(appInfo.longName,packageJson.pebble.displayName);
 assert.strictEqual(appInfo.companyName,packageJson.author);
 assert.strictEqual(appInfo.sdkVersion,packageJson.pebble.sdkVersion);
+assert.strictEqual(appInfo.manifestVersion,1,'Preserve legacy health and companion permissions');
 assert.strictEqual(appInfo.enableMultiJS,packageJson.pebble.enableMultiJS);
 assert.deepStrictEqual(appInfo.targetPlatforms.slice().sort(),expectedPlatforms);
 assert.deepStrictEqual(appInfo.appKeys,packageJson.pebble.messageKeys);
