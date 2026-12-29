@@ -64,9 +64,9 @@ their runtime-only CycloneDX and SPDX SBOMs, and the Sphinx documentation archiv
 general tests or acceptance. Each SBOM format is attested against the exact artifact it describes
 and included in `SHA256SUMS`. CycloneDX generation also runs during every normal static CI build for
 automated security tooling. SPDX is generated independently on stable release tags for license and procurement review;
-the pipeline never converts one SBOM format into the other. The PBW SBOMs record Pebble SDK 4.33.1
-as build-tool metadata and compatibility level 3, not as shipped third-party code. It submits the
-staged APK and PBW after deleting the private signing key. Both
+the pipeline never converts one SBOM format into the other. The PBW SBOMs record the active Pebble
+SDK version from the build image and compatibility level 3 as build metadata. The release job
+deletes the private signing key before it submits the staged APK and PBW. Both
 uploads and their analysis links must succeed before a draft is created. The links identify
 successful submissions only: the workflow does not wait for analysis or gate publication on later
 malicious or suspicious detections.

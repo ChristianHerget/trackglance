@@ -42,15 +42,15 @@ acknowledgement proves only one part of the path.
 
 ## Known-good baseline
 
-The following versions were used for the verified setup on 2026-08-16:
+The development container uses these versions for the Android and watch builds.
 
 | Component | Known-good version or setting |
 | --- | --- |
 | JDK | 17 |
-| Node.js | 18 |
-| Pebble Tool | 5.0.40 |
-| Pebble SDK | 4.33.1 |
-| Android compile/target SDK | 36 |
+| Node.js | 22.23.2 |
+| Pebble Tool | 5.5.1 |
+| Pebble SDK | 4.44 |
+| Android compile/target SDK | 37.1 / 36 |
 | Android Build Tools | 36.0.0 |
 | Bridge and watchapp | 0.2.8 |
 | Wire protocol | v4 |
@@ -215,7 +215,7 @@ The direct launch below exposes these ports:
 Set paths and create a persistent flash image for Emery:
 
 ```sh
-export PEBBLE_VERSION=4.33.1
+export PEBBLE_VERSION=4.44
 export PEBBLE_PLATFORM=emery
 export PEBBLE_DATA_ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/pebble-sdk"
 export PEBBLE_SDK_DIR="$PEBBLE_DATA_ROOT/SDKs/$PEBBLE_VERSION"

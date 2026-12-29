@@ -8,7 +8,7 @@ case "$platform" in
 esac
 
 pebble_data_root=${XDG_DATA_HOME:-/opt/pebble-data}/pebble-sdk
-sdk_dir="$pebble_data_root/SDKs/${PEBBLE_SDK_VERSION:-4.33.1}"
+sdk_dir="$pebble_data_root/SDKs/current"
 board_dir="$sdk_dir/sdk-core/pebble/$platform"
 state_dir="/pebble-state/$platform"
 flash="$state_dir/qemu_spi_flash.bin"
