@@ -51,7 +51,7 @@ The development container uses these versions for the Android and watch builds.
 | Pebble Tool | 5.5.1 |
 | Pebble SDK | 4.44 |
 | Android compile/target SDK | 37.1 / 36 |
-| Android Build Tools | 36.0.0 |
+| Android Build Tools | 37.0.0 (command line) and 36.0.0 (AGP default) |
 | Bridge and watchapp | 0.2.8 |
 | Wire protocol | v4 |
 | CoreApp QEMU support | `coredevices/mobileapp` commit `38fd4c6892599d6a02b4b3ca0b3fd518a51d6170` |
@@ -151,7 +151,7 @@ testing the bridge.
 A Play-distributed CoreApp APK may be ARM-only. Check before using a generic x86 Android emulator:
 
 ```sh
-"$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging coreapp.apk \
+aapt dump badging coreapp.apk \
   | grep native-code
 adb -s "$ANDROID_SERIAL" shell getprop ro.product.cpu.abilist
 ```

@@ -2,9 +2,9 @@
 
 For focused test selection and completion checks, see [Focused testing](testing.md).
 
-The repository includes a Docker and rootless Podman workflow for x86_64 Linux hosts with KVM. It runs
-all automated Android tests on Android 14, API 34. API 34 is the acceptance runtime, while the
-bridge remains installable on Android 7.0 (API 24); Platform 36 remains the compile and target SDK.
+The Docker and rootless Podman workflows run Android tests on Android 14 (API 34) using x86_64
+Linux hosts with KVM. The bridge supports Android 7.0 (API 24) and newer. It compiles against
+SDK 37.1 and targets API 36. The build image also includes SDK 37.2 for compatibility testing.
 
 Three public, immutable CI images contain only the reproducible Android/Pebble toolchains, the API
 34 emulator, and the Pebble App APK built from its pinned public source. Locally, the Locus APK
