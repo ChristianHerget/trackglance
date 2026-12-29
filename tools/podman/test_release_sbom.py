@@ -98,7 +98,7 @@ class ReleaseSbomTest(unittest.TestCase):
             "--package",
             package,
             "--pebble-sdk-version",
-            "4.33.1",
+            "4.44",
             "--output",
             output,
         )
@@ -114,7 +114,7 @@ class ReleaseSbomTest(unittest.TestCase):
             item["name"]: item["value"] for item in bom["metadata"]["component"]["properties"]
         }
         self.assertEqual(properties["io.trackglance.pebble.sdkCompatibility"], "3")
-        self.assertEqual(properties["io.trackglance.pebble.buildSdk"], "4.33.1")
+        self.assertEqual(properties["io.trackglance.pebble.buildSdk"], "4.44")
 
     def test_watch_spdx_is_generated_directly_from_pbw_metadata(self):
         package = self.root / "package.json"
@@ -131,12 +131,12 @@ class ReleaseSbomTest(unittest.TestCase):
         result = self.run_tool(
             "watch-spdx", "--version", "1.2.3", "--artifact", pbw,
             "--timestamp", TIMESTAMP, "--package", package,
-            "--pebble-sdk-version", "4.33.1", "--output", output,
+            "--pebble-sdk-version", "4.44", "--output", output,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         document = json.loads(output.read_text())
         self.assertEqual(document["packages"][0]["name"], "trackglance-watch")
-        self.assertIn("Pebble SDK 4.33.1", document["packages"][0]["comment"])
+        self.assertIn("Pebble SDK 4.44", document["packages"][0]["comment"])
         self.assertIn("not shipped", document["packages"][0]["comment"])
 
 
