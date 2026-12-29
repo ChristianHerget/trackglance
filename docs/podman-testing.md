@@ -100,6 +100,13 @@ user-scoped service is removed immediately afterward. It also builds the x86_64 
 bridge APK, and PBW. Build-time network access is expected. Named Gradle, npm, and download caches
 are reused on later invocations.
 
+Interactive bootstrap and the manual dashboard share the Node.js version from
+`tools/podman/versions.env` and the npm lockfile in `tools/podman/manual-dashboard/`.
+Run `./tools/podman-test dev npm audit --prefix tools/podman/manual-dashboard` to check the
+locked packages. When updating `google-protobuf`, also update the matching `protoc-gen-js`
+version and archive SHA-256 in `tools/podman/Containerfile.web`. Run
+`./tools/podman-test build` to rebuild both browser views before using the lab.
+
 `build-acceptance` omits the WebRTC image and interactive-only setup. With
 `ACCEPTANCE_BOOTSTRAP_AUTOMATED=1`, bootstrap grants only the required test permissions, completes
 Locus's first-run setup, verifies its default recording profiles, and leaves CoreApp onboarding to
@@ -145,7 +152,7 @@ support, and a provenance-matching golden state, start one disposable platform a
 ```
 
 Open `http://127.0.0.1:5173/`. This is the only published port and it is bound to host loopback.
-The dashboard combines an ADB-backed live Android display with a live Pebble `screendump` canvas,
+The dashboard combines live frames from the Android emulator's gRPC service with a Pebble `screendump` canvas,
 readiness indicators, relay-backed sensor inputs, and Back, Up, Select, and Down buttons. The
 keyboard equivalents are Q, W, S, and X respectively; left, up, right, and down arrows provide
 the same mapping. Keyboard shortcuts are suspended while an input or selector has focus.

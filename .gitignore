@@ -10,6 +10,7 @@ android/build/
 watchapp/build/
 watchapp/node_modules/
 docs/node_modules/
+tools/podman/manual-dashboard/node_modules/
 watchapp/.lock-waf_*
 *.pbw
 *.pbl

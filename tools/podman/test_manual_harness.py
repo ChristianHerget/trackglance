@@ -1,3 +1,5 @@
+import json
+import re
 import subprocess
 import unittest
 from script_test_support import (
@@ -62,6 +64,22 @@ class ManualLabHarnessTest(unittest.TestCase):
         self.assertIn('"$ACTIVE_DATA_VOLUME" "$ACTIVE_WATCH_VOLUME" "$ACTIVE_RUNTIME_VOLUME"', cleanup)
         self.assertIn('current_golden_marker=$(golden_marker', cleanup)
 
+    def test_dashboard_builds_both_views_from_one_locked_dependency_tree(self):
+        source = WEB_CONTAINERFILE.read_text(encoding="utf-8")
+        self.assertIn('"${NODE_X86_64_SHA256}  /tmp/node.tar.xz" | sha256sum --check --strict', source)
+        self.assertIn('"${PROTOC_GEN_JS_SHA256}  /tmp/protoc-gen-js.tar.gz" | sha256sum --check --strict', source)
+        self.assertIn("npm ci --ignore-scripts --prefix /opt/aemu/js", source)
+        self.assertEqual(source.count("npm ci "), 1)
+        self.assertEqual(source.count("npm run build --prefix /opt/aemu/js/example"), 2)
+
+        directory = MANUAL_DASHBOARD.parent
+        manifest = json.loads((directory / "package.json").read_text(encoding="utf-8"))
+        lock = json.loads((directory / "package-lock.json").read_text(encoding="utf-8"))
+        self.assertTrue(manifest["private"])
+        self.assertEqual(manifest["devDependencies"], lock["packages"][""]["devDependencies"])
+        runtime = lock["packages"]["node_modules/google-protobuf"]["version"]
+        self.assertRegex(source, rf"(?m)^ARG PROTOC_GEN_JS_VERSION={re.escape(runtime)}$")
+
     def test_manual_web_image_is_versioned_and_proxies_only_an_internal_api(self):
         containerfile = WEB_CONTAINERFILE.read_text(encoding="utf-8")
         proxy_patch = MANUAL_VITE_PATCH.read_text(encoding="utf-8")
@@ -69,7 +87,6 @@ class ManualLabHarnessTest(unittest.TestCase):
 
         self.assertIn('LABEL io.trackglance.manual-lab="1"', containerfile)
         self.assertIn("git -C /opt/aemu apply --check", containerfile)
-        self.assertIn("npm run build --prefix /opt/aemu/js/example", containerfile)
         self.assertIn("'/lab-api'", proxy_patch)
         self.assertIn("http://127.0.0.1:8081", proxy_patch)
         self.assertNotIn("0.0.0.0:8081", proxy_patch)
